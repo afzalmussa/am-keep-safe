@@ -45,8 +45,8 @@ internal static class SampleChecks
         return new SafetyCheckViewModel(new SafetyCheckRunner(checks, Catalog, log), Catalog, shell ?? new FakeShell(), dialogs ?? new FakeDialogs(), log);
     }
 
-    public static MainViewModel MainWindowModel(SafetyCheckViewModel safetyCheck, bool dryRun = false, BrowserCheckViewModel? browserCheck = null, ScamHelpViewModel? scamHelp = null) =>
-        new(new FakeLog(), new FakeShell(), new FakeDialogs(), AppSettings.LoadEmbedded(),
+    public static MainViewModel MainWindowModel(SafetyCheckViewModel safetyCheck, bool dryRun = false, BrowserCheckViewModel? browserCheck = null, ScamHelpViewModel? scamHelp = null, AppSettings? settings = null) =>
+        new(new FakeLog(), new FakeShell(), new FakeDialogs(), settings ?? AppSettings.LoadEmbedded(),
             dryRun ? AppOptions.Parse(["--dry-run"]) : AppOptions.Default, safetyCheck,
             browserCheck: browserCheck ?? BrowserSamples.NoBrowsers(), scamHelp: scamHelp ?? ScamHelpSamples.Empty());
 }
