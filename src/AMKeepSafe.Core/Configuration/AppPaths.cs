@@ -14,4 +14,17 @@ public static class AppPaths
     public static string Backups => Path.Combine(DataRoot, "backups");
 
     public static string Licence => Path.Combine(DataRoot, "licence.dat");
+
+    /// <summary>Saved Safety checks (Pro).</summary>
+    public static string History => Path.Combine(DataRoot, "history.json");
+
+    /// <summary>
+    /// Where a copy of the app is kept for the weekly check, so it still works if the download is
+    /// deleted. Only administrators can change files here, so nobody can swap in another program for
+    /// the task to run with full rights.
+    /// </summary>
+    public static string InstalledFolder { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AM Software", "KeepSafe");
+
+    public static string InstalledExe => Path.Combine(InstalledFolder, "AMKeepSafe.exe");
 }

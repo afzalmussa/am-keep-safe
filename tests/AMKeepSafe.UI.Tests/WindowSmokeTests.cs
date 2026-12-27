@@ -500,6 +500,59 @@ public class WindowSmokeTests
     }
 
     // Walks the visual tree, which includes items drawn from templates once layout has run.
+    private static async Task<MainViewModel> ProMainAsync(bool pro)
+    {
+        var flow = new FixFlow();
+        var licence = new AMKeepSafe.Core.Licensing.LicenceManager(new ScriptedLicenceService(), new MemoryStore(), flow.Log, developerMode: pro);
+        var runner = flow.CheckRunner();
+        var safetyCheck = flow.SafetyCheck(runner);
+        var services = new ProServices(
+            new AMKeepSafe.Core.Pro.CheckHistory(new MemoryHistory(), flow.Log), new FakeWeeklyScheduler { IsOn = true }, new FakeOutdatedApps(),
+            flow.Coordinator, runner, new FakeReportOutput(), TimeProvider.System);
+        var proVm = new ProViewModel(licence, services, safetyCheck, flow.Shell, flow.Dialogs, flow.Log, dryRun: false);
+        if (pro)
+        {
+            await safetyCheck.CheckCommand.ExecuteAsync(null);
+            await proVm.LoadAsync();
+            await proVm.FindAppsCommand.ExecuteAsync(null);
+        }
+
+        var main = new MainViewModel(flow.Log, flow.Shell, flow.Dialogs, AppSettings.LoadEmbedded(), AppOptions.Default, safetyCheck, licence: licence, pro: proVm);
+        main.GoToTab(AppTab.Pro);
+        return main;
+    }
+
+    [Theory]
+    [InlineData("pro-tab", 1040, 3000)]
+    [InlineData("pro-tab-small-laptop-150-percent", 853, 3400)]
+    public Task Pro_tab_renders_with_the_Pro_features(string name, double width, double height) => WpfHost.RunAsync(async () =>
+    {
+        var window = new MainWindow { DataContext = await ProMainAsync(pro: true) };
+
+        Assert.True(Screenshots.HasContent(Screenshots.Render(window, name, width, height)));
+        var labels = FindAll<Button>(window).Where(IsVisibleInTree).Select(b => b.Content as string).ToList();
+        Assert.Contains("Turn off the weekly check", labels);
+        Assert.DoesNotContain("Turn on the weekly check", labels);
+        Assert.Contains("Fix everything recommended", labels);
+        Assert.Contains("Update the chosen apps", labels);
+        Assert.Contains("Make a report", labels);
+        window.Close();
+    });
+
+    [Fact]
+    public Task On_the_free_version_the_Pro_tab_only_describes_Pro() => WpfHost.RunAsync(async () =>
+    {
+        var window = new MainWindow { DataContext = await ProMainAsync(pro: false) };
+        LayOut((FrameworkElement)window.Content);
+
+        var proView = FindAll<ProView>(window).Single();
+        Assert.False(IsVisibleInTree(proView));
+        var labels = FindAll<Button>(window).Where(IsVisibleInTree).Select(b => b.Content as string).ToList();
+        Assert.DoesNotContain("Fix everything recommended", labels);
+        Assert.Contains("Your licence", labels);
+        window.Close();
+    });
+
     private static IEnumerable<T> FindVisual<T>(DependencyObject root) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)

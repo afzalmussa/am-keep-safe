@@ -105,6 +105,14 @@ The words, phone numbers and websites are in [`data/scam-help.json`](data/scam-h
 
 Every safety feature is free and always will be.
 
+The Pro features are all on the Pro tab:
+
+- **Weekly check.** Once a week Windows starts AM Keep Safe with no window. It runs the Safety check and saves the results. If something has become worth a look since the week before, a small window says what and offers to open the app. It never changes anything. To keep working if the download is deleted, a copy of the app is kept in `C:\Program Files\AM Software\KeepSafe`, and it's removed when you turn the weekly check off. If the app is open when the weekly check is due, the check steps aside that week.
+- **History.** Every Safety check, by hand or weekly, is saved in `%ProgramData%\AMSoftware\KeepSafe\history.json` while Pro is on. It stays on your PC and you can clear it.
+- **Fix everything recommended.** Makes the fixes for every red and amber result from your last Safety check, shown together in one preview first. It only includes settings fixes that can be undone. Removing a remote control app, removing browser settings and running a Defender scan stay as their own buttons.
+- **App updates.** Asks winget, the app installer that comes with Windows 10 and 11, which apps have a newer version. You choose which to update and confirm the list first. Updates can't be undone from AM Keep Safe.
+- **Printable report.** Saves your last Safety check, and your earlier checks if you have Pro history, as a page in your Documents folder and opens it in your browser, ready to print.
+
 **Pro licence terms:** buy once, works on 3 PCs, never expires. Moving to a new PC? Use "Remove this PC" on the old one to free up a space.
 
 To switch on Pro, click **Enter licence key** at the top of the window and paste the key from your receipt email. AM Keep Safe checks the key online once a week. If it can't reach the licence server, for example with no internet, Pro keeps working for 30 days from the last good check. Checking sends only the key, AM Software's account number at Polar and a random label for the PC to Polar, who sell the licences. The licence is saved encrypted in `%ProgramData%\AMSoftware\KeepSafe\licence.dat`, so a copied file doesn't work on another PC. Every safety feature works the same with or without a key.

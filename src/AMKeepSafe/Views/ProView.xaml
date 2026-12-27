@@ -1,0 +1,104 @@
+<UserControl x:Class="AMKeepSafe.Views.ProView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:AMKeepSafe.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ProViewModel}"
+             Visibility="{Binding IsPro, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+
+    <!-- The Pro features. Only shown while Pro is on; the card above this explains Pro to everyone else. -->
+    <StackPanel MaxWidth="820" HorizontalAlignment="Left" IsEnabled="{Binding IsIdle}">
+
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Text="Weekly check" Style="{StaticResource SubheadingText}" />
+                <TextBlock Style="{StaticResource BodyText}" Margin="0,8,0,0" Text="{Binding WeeklyWhatItDoes}" />
+                <TextBlock Style="{StaticResource BodyText}" FontWeight="SemiBold" Margin="0,12,0,0"
+                           Text="{Binding WeeklyStatus}" AutomationProperties.LiveSetting="Polite" />
+                <WrapPanel Margin="0,12,0,0">
+                    <Button Content="Turn on the weekly check" Style="{StaticResource PrimaryButton}" Command="{Binding TurnOnWeeklyCommand}" Margin="0,0,10,0"
+                            Visibility="{Binding IsWeeklyOff, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="Turn off the weekly check" Style="{StaticResource SecondaryButton}" Command="{Binding TurnOffWeeklyCommand}"
+                            Visibility="{Binding IsWeeklyOn, Converter={StaticResource BoolToVisibility}}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Text="Fix everything recommended" Style="{StaticResource SubheadingText}" />
+                <TextBlock Style="{StaticResource BodyText}" Margin="0,8,0,0"
+                           Text="Makes every recommended fix from your last Safety check in one go. You see the full list of changes first, and each one can be undone from Undo changes. Every fix is also free one at a time on the Safety check tab." />
+                <Button Content="Fix everything recommended" Style="{StaticResource PrimaryButton}" Command="{Binding FixEverythingCommand}"
+                        HorizontalAlignment="Left" Margin="0,12,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Text="App updates" Style="{StaticResource SubheadingText}" />
+                <TextBlock Style="{StaticResource BodyText}" Margin="0,8,0,0"
+                           Text="Finds apps on this PC that have a newer version, using winget, the app installer that comes with Windows. You choose which ones to update." />
+                <Button Content="Look for app updates" Style="{StaticResource SecondaryButton}" Command="{Binding FindAppsCommand}"
+                        HorizontalAlignment="Left" Margin="0,12,0,0" />
+                <TextBlock Style="{StaticResource BodyText}" Margin="0,12,0,0" Text="{Binding AppsMessage}" AutomationProperties.LiveSetting="Polite" />
+                <ItemsControl ItemsSource="{Binding Apps}" Margin="0,8,0,0" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:OutdatedAppViewModel}">
+                            <StackPanel Margin="0,4,0,4">
+                                <CheckBox Style="{StaticResource ChoiceCheckBox}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanUpdate}"
+                                          AutomationProperties.Name="{Binding Name}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Versions}" Style="{StaticResource MutedText}" />
+                                        <TextBlock Text="{Binding Note}" Style="{StaticResource MutedText}" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="Update the chosen apps" Style="{StaticResource PrimaryButton}" Command="{Binding UpdateAppsCommand}"
+                        HorizontalAlignment="Left" Margin="0,12,0,0"
+                        Visibility="{Binding HasApps, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Text="Printable report" Style="{StaticResource SubheadingText}" />
+                <TextBlock Style="{StaticResource BodyText}" Margin="0,8,0,0"
+                           Text="Saves your last Safety check as a page in your Documents folder and opens it, ready to print, keep or give to someone helping you." />
+                <Button Content="Make a report" Style="{StaticResource SecondaryButton}" Command="{Binding MakeReportCommand}"
+                        HorizontalAlignment="Left" Margin="0,12,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Text="History" Style="{StaticResource SubheadingText}" />
+                <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,0" Text="{Binding HistoryEmpty}"
+                           Visibility="{Binding HasNoHistory, Converter={StaticResource BoolToVisibility}}" />
+                <ItemsControl ItemsSource="{Binding History}" Margin="0,8,0,0" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:HistoryRowViewModel}">
+                            <Grid Margin="0,4,0,4" Focusable="True" AutomationProperties.Name="{Binding Description}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding When}" Style="{StaticResource MutedText}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Description}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="Clear history" Style="{StaticResource LinkButton}" Command="{Binding ClearHistoryCommand}"
+                        HorizontalAlignment="Left" Margin="0,8,0,0"
+                        Visibility="{Binding HasHistory, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

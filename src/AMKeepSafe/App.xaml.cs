@@ -6,6 +6,7 @@ using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Configuration;
 using AMKeepSafe.Core.Fixes;
 using AMKeepSafe.Core.Licensing;
+using AMKeepSafe.Core.Pro;
 using AMKeepSafe.Core.ScamHelp;
 using AMKeepSafe.Core.Logging;
 using AMKeepSafe.Core.Undo;
@@ -17,6 +18,7 @@ using AMKeepSafe.Windows.Checks;
 using AMKeepSafe.Windows.Fixes;
 using AMKeepSafe.Windows.Licensing;
 using AMKeepSafe.Windows.Platform;
+using AMKeepSafe.Windows.Pro;
 
 namespace AMKeepSafe;
 
@@ -40,6 +42,16 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
         _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceName, out var isFirstInstance);
+        if (!isFirstInstance && options.WeeklyCheck)
+        {
+            // The person has the app open, so the weekly check steps aside rather than interrupt them.
+            _log.Info("The weekly check started while AM Keep Safe was open, so it didn't run this time.");
+            _singleInstance.Dispose();
+            _singleInstance = null;
+            Shutdown();
+            return;
+        }
+
         if (!isFirstInstance)
         {
             _log.Info("A second copy was started while AM Keep Safe was already open. Closing the second copy.");
@@ -149,12 +161,98 @@ public partial class App : Application
         _log.Info($"Licence: {licence.Current.State}.");
         dialogs.Licence = new LicenceViewModel(licence, dialogs, shell, settings);
 
-        var viewModel = main = new MainViewModel(_log, shell, dialogs, settings, options, safetyCheck, undo, browserCheck, scamHelp, licence);
+        // Pro features. The history and the report stay on this PC (trust rule 8).
+        var history = new CheckHistory(new JsonCheckHistoryStore(AppPaths.History, _log), _log);
+        var pro = new ProViewModel(
+            licence,
+            new ProServices(
+                history,
+                new WindowsWeeklyCheckScheduler(powerShell, _log),
+                new WingetOutdatedApps(_log, options.DryRun),
+                fixes,
+                safetyRunner,
+                new ReportOutput(_log),
+                TimeProvider.System),
+            safetyCheck,
+            shell,
+            dialogs,
+            _log,
+            options.DryRun);
 
+        var viewModel = main = new MainViewModel(_log, shell, dialogs, settings, options, safetyCheck, undo, browserCheck, scamHelp, licence, pro);
+
+        if (options.WeeklyCheck)
+        {
+            // No window unless something new is worth a look. Nothing closes the app until this decides.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _ = RunWeeklyCheckAsync(licence, safetyRunner, history, safetyCheck, viewModel, dialogs);
+            return;
+        }
+
+        ShowMainWindow(viewModel);
+    }
+
+    private void ShowMainWindow(MainViewModel viewModel)
+    {
         var window = new MainWindow { DataContext = viewModel };
         MainWindow = window;
-        window.ContentRendered += (_, _) => _ = viewModel.CheckLicenceInBackground();
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
+        window.ContentRendered += async (_, _) =>
+        {
+            _ = viewModel.CheckLicenceInBackground();
+            if (viewModel.Pro is { } pro)
+            {
+                try
+                {
+                    await pro.LoadAsync();
+                }
+                catch (Exception ex)
+                {
+                    _log?.Warning("Couldn't load the Pro tab.", ex);
+                }
+            }
+        };
         window.Show();
+    }
+
+    /// <summary>Started by the weekly check's scheduled task with --weekly-check.</summary>
+    private async Task RunWeeklyCheckAsync(LicenceManager licence, SafetyCheckRunner runner, CheckHistory history, SafetyCheckViewModel safetyCheck, MainViewModel viewModel, IDialogService dialogs)
+    {
+        var log = _log!;
+        try
+        {
+            try
+            {
+                await licence.CheckIfDueAsync();
+            }
+            catch (Exception ex)
+            {
+                log.Warning("The licence check didn't finish.", ex);
+            }
+
+            var outcome = await WeeklyCheckRun.RunAsync(() => licence.Current.IsPro, runner, history, log);
+            if (outcome.Worse.Count == 0)
+            {
+                Shutdown();
+                return;
+            }
+
+            if (dialogs.Confirm(ProText.NoticeTitle, ProText.NoticeText(outcome.Worse), ProText.NoticeOpenButton, ProText.NoticeLaterButton))
+            {
+                log.Info("User opened AM Keep Safe from the weekly check notice.");
+                safetyCheck.Show(runner.LastRun!);
+                ShowMainWindow(viewModel);
+                return;
+            }
+
+            log.Info("User chose not to open AM Keep Safe from the weekly check notice.");
+            Shutdown();
+        }
+        catch (Exception ex)
+        {
+            log.Error("The weekly check failed.", ex);
+            Shutdown();
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)

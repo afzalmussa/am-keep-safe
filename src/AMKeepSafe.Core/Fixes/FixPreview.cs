@@ -52,6 +52,10 @@ public sealed class FixPreview
     public static FixPreview ForFix(FixCommonText text, FixDefinition fix, IReadOnlyList<SettingChange> changes, bool isDryRun) =>
         Build(text, fix.Title, changes, isDryRun, text.ConfirmButton, isUndo: false);
 
+    /// <summary>Several fixes in one preview, for "Fix everything recommended". The person sees every change before any is made.</summary>
+    public static FixPreview ForMany(FixCommonText text, string title, IReadOnlyList<SettingChange> changes, bool isDryRun) =>
+        Build(text, title, changes, isDryRun, text.ConfirmButton, isUndo: false);
+
     public static FixPreview ForUndo(FixCommonText text, SettingChange reversed, bool isDryRun, bool changedSince) =>
         Build(text, text.UndoTitle, [reversed], isDryRun, text.UndoConfirmButton, isUndo: true, changedSince);
 
