@@ -8,7 +8,7 @@ namespace AMKeepSafe.Tests.ScamHelp;
 
 public class RemoteToolFinderTests
 {
-    private const string AnyDeskUninstall = @"""C:\Program Files (x86)\AnyDesk\AnyDesk.exe"" --uninstall";
+    internal const string AnyDeskUninstall = @"""C:\Program Files (x86)\AnyDesk\AnyDesk.exe"" --uninstall";
 
     [Fact]
     public void Finds_nothing_on_a_PC_without_remote_control_apps()
@@ -225,5 +225,51 @@ public class RemoveRemoteToolFixTests
         preview.Confirm();
 
         Assert.Equal(FixOutcome.Failed, (await runner.ApplyAsync(preview)).Outcome);
+    }
+
+    [Fact]
+    public async Task On_another_account_an_app_installed_only_for_the_signed_in_person_is_listed_but_not_removed_by_the_app()
+    {
+        var finder = ScamHelpSamples.FinderOnAnotherAccount(new FakeRegistry(), new FakeAccountApps("AnyDesk", "Notepad++"));
+
+        var tool = Assert.Single(await finder.FindAsync(CancellationToken.None));
+
+        Assert.Equal("AnyDesk", tool.Name);
+        var install = Assert.Single(tool.Installs);
+        Assert.Equal(@"PC\Pat", install.OtherAccount);
+        Assert.False(install.CanRemove);
+        Assert.Null(install.Command);
+    }
+
+    [Fact]
+    public async Task An_app_installed_for_everyone_and_for_the_signed_in_person_keeps_the_removable_entry()
+    {
+        var registry = new FakeRegistry().Installed(RegistryRoot.LocalMachine, "AnyDesk", "AnyDesk", RemoteToolFinderTests.AnyDeskUninstall, use32: true);
+        var finder = ScamHelpSamples.FinderOnAnotherAccount(registry, new FakeAccountApps("AnyDesk"));
+
+        var install = Assert.Single(Assert.Single(await finder.FindAsync(CancellationToken.None)).Installs);
+
+        Assert.True(install.CanRemove);
+        Assert.Null(install.OtherAccount);
+    }
+
+    [Fact]
+    public async Task If_the_signed_in_persons_list_cant_be_read_it_finds_what_it_can()
+    {
+        var registry = new FakeRegistry().Installed(RegistryRoot.LocalMachine, "AnyDesk", "AnyDesk", RemoteToolFinderTests.AnyDeskUninstall);
+        var finder = ScamHelpSamples.FinderOnAnotherAccount(registry, FakeAccountApps.CantRead());
+
+        Assert.Equal("AnyDesk", Assert.Single(await finder.FindAsync(CancellationToken.None)).Name);
+    }
+
+    [Fact]
+    public void An_entry_from_another_account_is_never_removed_even_with_an_uninstaller()
+    {
+        var command = UninstallCommand.Parse(RemoteToolFinderTests.AnyDeskUninstall, ScamHelpSamples.Folders);
+        Assert.NotNull(command);
+
+        var app = new InstalledRemoteApp("AnyDesk", RegistryRoot.LocalMachine, "x", command, OtherAccount: @"PC\Pat");
+
+        Assert.False(app.CanRemove);
     }
 }

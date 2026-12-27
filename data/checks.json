@@ -524,7 +524,8 @@
       "parameters": {
         "itemInstalled": "{name}: installed",
         "itemOpen": "{name}: open right now",
-        "itemInstalledAndOpen": "{name}: installed and open right now"
+        "itemInstalledAndOpen": "{name}: installed and open right now",
+        "differentAccount": "AM Keep Safe is running as {runningAs}, so it couldn't see apps installed only for {signedIn}."
       },
       "outcomes": {
         "noneFound": {
@@ -533,13 +534,26 @@
         },
         "found": {
           "status": "info",
-          "summary": "We found these apps, which let someone else see and control this computer. They have honest uses, such as family or a computer shop helping you. If you didn't install one, or a stranger asked you to, Scam help can remove it.",
+          "summary": "We found these apps, which let someone else see and control this computer. They have honest uses, such as family or a computer shop helping you. If you didn't install one, or a stranger asked you to, Scam help can remove it.{accountNote}",
           "howToFix": [
             "If a stranger is connected right now, disconnect from the internet first: unplug the cable or switch off Wi-Fi.",
             "If you don't use an app, you can uninstall it from Installed apps."
           ],
           "actions": [
             { "label": "Open Scam help", "appTab": "scamHelp" },
+            { "label": "Open installed apps", "settingsPage": "installedApps" }
+          ]
+        },
+        // Running as another account, and the signed-in person's own list of apps couldn't be read.
+        // Nothing was found, but an app installed only for them could have been missed.
+        "noneFoundSignedInNotChecked": {
+          "status": "info",
+          "summary": "We didn't find any of the remote control apps we look for. AM Keep Safe is running as {runningAs}, though, so it couldn't see apps installed only for {signedIn}.",
+          "howToFix": [
+            "To check those, open Installed apps while {signedIn} is signed in and look for apps such as AnyDesk or TeamViewer.",
+            "If {signedIn} didn't install one, or a stranger asked them to, uninstall it there."
+          ],
+          "actions": [
             { "label": "Open installed apps", "settingsPage": "installedApps" }
           ]
         }

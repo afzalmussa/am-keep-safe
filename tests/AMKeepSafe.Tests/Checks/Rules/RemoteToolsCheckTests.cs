@@ -1,4 +1,5 @@
 using System.Text;
+using AMKeepSafe.Core.Browsers;
 using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Platform;
@@ -100,6 +101,99 @@ public class RemoteToolsCheckTests
     public void Validation_catches_mistakes_in_the_list(string json, string expected)
     {
         Assert.Contains(Parse(json).Validate(), p => p.Contains(expected, StringComparison.Ordinal));
+    }
+
+    private const string Uninstall = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
+
+    private static readonly PcContext OtherAccount = new(false, @"PC\Admin", @"PC\Pat");
+
+    private static Task<CheckOutcome> Run(FakeRegistry registry, ISignedInPersonApps? person, params string[] running) =>
+        new RemoteToolsCheck(Shipped, registry, new FakeProcesses(running), person)
+            .RunAsync(CheckCatalog.LoadEmbedded()[RemoteToolsCheck.CheckId], CancellationToken.None);
+
+    private static SignedInPersonAppsReader Person(PcContext context, params string[] names) =>
+        new(new FakePcContext(context), new FakeAccountApps(names));
+
+    // Another account approved the prompt, and the signed-in person's list couldn't be read.
+    private static readonly SignedInPersonAppsReader CantReadTheirs = new(new FakePcContext(OtherAccount), FakeAccountApps.CantRead());
+
+    [Fact]
+    public async Task On_another_account_an_app_installed_only_for_the_signed_in_person_is_found()
+    {
+        var outcome = await Run(new FakeRegistry(), Person(OtherAccount, "AnyDesk", "Notepad++"));
+
+        Assert.Equal(RemoteToolsCheck.Found, outcome.Code);
+        Assert.Equal(["AnyDesk: installed"], outcome.Items);
+        Assert.Equal("", outcome.Values["accountNote"]);
+        Assert.Contains(@"Also read the apps installed only for PC\Pat", outcome.Detail);
+    }
+
+    [Fact]
+    public async Task An_app_in_both_lists_is_listed_once()
+    {
+        var registry = new FakeRegistry().Set(RegistryRoot.LocalMachine, $@"{Uninstall}\AnyDesk", "DisplayName", "AnyDesk");
+
+        var outcome = await Run(registry, Person(OtherAccount, "anydesk"));
+
+        Assert.Equal(["AnyDesk: installed"], outcome.Items);
+    }
+
+    [Fact]
+    public async Task On_the_persons_own_account_nothing_changes()
+    {
+        var reader = new FakeAccountApps("AnyDesk");
+        var person = new SignedInPersonAppsReader(new FakePcContext(new PcContext(false, @"PC\Pat", @"PC\Pat")), reader);
+
+        var outcome = await Run(new FakeRegistry(), person);
+
+        Assert.Equal(RemoteToolsCheck.NoneFound, outcome.Code);
+        Assert.Equal(0, reader.Reads);
+        Assert.Equal("No remote control programs found.", outcome.Detail);
+    }
+
+    [Fact]
+    public async Task If_the_signed_in_persons_apps_cant_be_read_it_doesnt_say_none_were_found()
+    {
+        var catalog = CheckCatalog.LoadEmbedded();
+        var outcome = await Run(new FakeRegistry(), CantReadTheirs);
+
+        var shown = catalog.Render(catalog[RemoteToolsCheck.CheckId], outcome);
+
+        Assert.Equal(RemoteToolsCheck.NoneFoundSignedInNotChecked, outcome.Code);
+        Assert.Equal(CheckStatus.Info, shown.Status);
+        Assert.Contains(@"running as PC\Admin, though, so it couldn't see apps installed only for PC\Pat", shown.Summary);
+        Assert.Contains(shown.HowToFix, step => step.Contains(@"open Installed apps while PC\Pat is signed in", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task If_the_signed_in_persons_apps_cant_be_read_the_found_list_says_so()
+    {
+        var catalog = CheckCatalog.LoadEmbedded();
+        var registry = new FakeRegistry().Set(RegistryRoot.LocalMachine, $@"{Uninstall}\AnyDesk", "DisplayName", "AnyDesk");
+
+        var outcome = await Run(registry, CantReadTheirs);
+        var summary = catalog.Render(catalog[RemoteToolsCheck.CheckId], outcome).Summary;
+
+        Assert.Equal(RemoteToolsCheck.Found, outcome.Code);
+        Assert.EndsWith(@"Scam help can remove it. AM Keep Safe is running as PC\Admin, so it couldn't see apps installed only for PC\Pat.", summary);
+    }
+
+    [Fact]
+    public async Task Open_programs_are_still_found_whatever_the_account()
+    {
+        var outcome = await Run(new FakeRegistry(), CantReadTheirs, "AnyDesk.exe");
+
+        Assert.Equal(RemoteToolsCheck.Found, outcome.Code);
+        Assert.Equal(["AnyDesk: open right now"], outcome.Items);
+    }
+
+    [Fact]
+    public void Without_an_account_reader_the_check_works_as_before()
+    {
+        var outcome = RemoteToolsCheck.Evaluate([new FoundRemoteTool("AnyDesk", true, false)], Settings);
+
+        Assert.Equal("", outcome.Values["accountNote"]);
+        Assert.Equal("Found 1.", outcome.Detail);
     }
 
     [Fact]

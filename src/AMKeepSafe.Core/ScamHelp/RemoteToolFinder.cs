@@ -8,14 +8,15 @@ namespace AMKeepSafe.Core.ScamHelp;
 /// <summary>One entry in Windows' list of installed apps that is a remote control app.</summary>
 /// <param name="KeyPath">The entry's key, always as seen in the 64-bit view, so it can be read again later.</param>
 /// <param name="Command">Its uninstaller, if it's one the app will run. Null otherwise.</param>
-public sealed record InstalledRemoteApp(string DisplayName, RegistryRoot Root, string KeyPath, UninstallCommand? Command)
+/// <param name="OtherAccount">Set when it was found in the signed-in person's own list, while the app runs as another account.</param>
+public sealed record InstalledRemoteApp(string DisplayName, RegistryRoot Root, string KeyPath, UninstallCommand? Command, string? OtherAccount = null)
 {
     /// <summary>
     /// Only apps installed for everyone on the PC are removed by AM Keep Safe. An entry for one
     /// Windows account could have been written by anyone using that account, so it's never run
     /// with administrator permission. Those are removed from Installed apps in Windows Settings.
     /// </summary>
-    public bool CanRemove => Root == RegistryRoot.LocalMachine && Command is not null;
+    public bool CanRemove => Root == RegistryRoot.LocalMachine && OtherAccount is null && Command is not null;
 }
 
 /// <summary>A remote control app found on this PC: installed, open right now, or both.</summary>
@@ -26,16 +27,53 @@ public sealed record RemoteToolOnPc(string Name, bool Open, IReadOnlyList<Instal
 
 /// <summary>
 /// Finds remote control apps for the Scam help tab, with what's needed to remove each one. Reads
-/// only. Uses the same list as the Safety check, so both always agree on what they found.
+/// only. Uses the same list as the Safety check, so both always agree on what they found, including
+/// apps installed only for the signed-in person when another account approved the administrator prompt.
 /// </summary>
-public sealed class RemoteToolFinder(RemoteToolList list, IRegistryReader registry, IProcessList processes, TrustedFolders folders)
+public sealed class RemoteToolFinder(
+    RemoteToolList list,
+    IRegistryReader registry,
+    IProcessList processes,
+    TrustedFolders folders,
+    ISignedInPersonApps? signedInPerson = null)
 {
     private const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
     private const string UninstallKey32 = @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall";
 
-    public IReadOnlyList<RemoteToolOnPc> Find()
+    public IReadOnlyList<RemoteToolOnPc> Find() => Find(null);
+
+    public async Task<IReadOnlyList<RemoteToolOnPc>> FindAsync(CancellationToken cancellationToken)
+    {
+        SignedInPersonApps? person = null;
+        if (signedInPerson is not null)
+        {
+            try
+            {
+                person = await signedInPerson.GetAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Carry on with the apps this account can see.
+            }
+        }
+
+        return Find(person);
+    }
+
+    private IReadOnlyList<RemoteToolOnPc> Find(SignedInPersonApps? person)
     {
         var entries = InstalledEntries();
+
+        // Apps installed only for the signed-in person. They're listed so Scam help agrees with the
+        // Safety check, and removed from Installed apps in Windows Settings, never by AM Keep Safe.
+        foreach (var name in person?.Names ?? [])
+        {
+            if (!entries.Any(e => string.Equals(e.DisplayName, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                entries.Add(new InstalledRemoteApp(name, RegistryRoot.CurrentUser, "", null, person!.SignedIn));
+            }
+        }
+
         var running = new HashSet<string>(processes.RunningProgramNames(), StringComparer.OrdinalIgnoreCase);
 
         var found = new List<RemoteToolOnPc>();

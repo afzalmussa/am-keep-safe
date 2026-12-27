@@ -137,6 +137,32 @@ public sealed class FakePcContext(PcContext context) : IPcContextInfo
     public Task<PcContext> GetAsync(CancellationToken cancellationToken) => Task.FromResult(context);
 }
 
+/// <summary>Another account's list of installed apps.</summary>
+public sealed class FakeAccountApps : IAccountAppsReader
+{
+    private readonly IReadOnlyList<string>? _names;
+    private readonly bool _fail;
+
+    public FakeAccountApps(params string[] names) => _names = names;
+
+    private FakeAccountApps(bool fail) => _fail = fail;
+
+    /// <summary>The account's list couldn't be read, for example because it isn't signed in.</summary>
+    public static FakeAccountApps CantRead() => new(fail: false);
+
+    public static FakeAccountApps Failing() => new(fail: true);
+
+    public List<string> Accounts { get; } = [];
+
+    public int Reads => Accounts.Count;
+
+    public IReadOnlyList<string>? InstalledProgramNames(string account)
+    {
+        Accounts.Add(account);
+        return _fail ? throw new InvalidOperationException("Couldn't read the registry") : _names;
+    }
+}
+
 /// <summary>Builds the browser check over test folders and a fake registry.</summary>
 public static class BrowserKit
 {

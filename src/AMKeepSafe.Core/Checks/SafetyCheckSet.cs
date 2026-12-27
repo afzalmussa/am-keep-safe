@@ -17,7 +17,8 @@ public sealed record CheckSources(
     RemoteToolList RemoteTools,
     TimeProvider Time,
     BrowserCheckRunner? Browsers = null,
-    IPcContextInfo? Account = null);
+    IPcContextInfo? Account = null,
+    ISignedInPersonApps? SignedInPerson = null);
 
 public static class SafetyCheckSet
 {
@@ -33,7 +34,7 @@ public static class SafetyCheckSet
         new BackupCheck(sources.Registry, sources.Account),
         new RemoteDesktopCheck(sources.Registry),
         new Smb1Check(sources.Smb1),
-        new RemoteToolsCheck(sources.RemoteTools, sources.Registry, sources.Processes),
+        new RemoteToolsCheck(sources.RemoteTools, sources.Registry, sources.Processes, sources.SignedInPerson),
         new SecureBootTpmCheck(sources.SecureBootTpm),
         .. (sources.Browsers is null ? Array.Empty<ISafetyCheck>() : [new BrowserSummaryCheck(sources.Browsers)]),
     ];
