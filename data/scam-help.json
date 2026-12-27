@@ -7,7 +7,10 @@
   //   contacts    Organisations a situation can point to, by id. "checked" is true once the number
   //               and address have been confirmed on an official source (December 2026: the National
   //               Cyber Security Centre's phishing pages, which also confirm 7726 for texts and
-  //               report@phishing.gov.uk for emails). "checked": false still needs confirming.
+  //               report@phishing.gov.uk for emails; 27 December 2026: Stop Scams UK's 159 page,
+  //               stopscamsuk.org.uk/our-programmes/159-phone-number, which says 159 connects to the
+  //               banks behind more than 99% of UK current accounts). "checked": false still needs
+  //               confirming.
   //   remoteTools The list of remote control apps on this PC, with a button to remove each one.
   //   report      Send to AM Software. Nothing is sent by the app itself: the person sees the
   //               whole report first, then chooses to email it, copy it or save it.
@@ -122,9 +125,9 @@
     {
       "id": "bank159",
       "name": "Your bank",
-      "text": "Call the number on the back of your card. Or call 159 from any UK phone, which puts you through to most UK banks.",
+      "text": "Call the number on the back of your card. Or call 159, which puts you through to most UK banks.",
       "phone": "159",
-      "checked": false
+      "checked": true
     }
   ],
 

@@ -118,14 +118,20 @@
           "consumerEsuEnds": "2027-10-12"
         },
         // Windows 11 versions: the first build number of each, and when each stops getting updates.
-        // 24H2 and 25H2 dates are from Microsoft's notices as reported in October 2026. Recheck on
-        // learn.microsoft.com/windows/release-health before each release.
+        // Checked on 27 December 2026 on Microsoft's release health page
+        // (learn.microsoft.com/windows/release-health/windows11-release-information) and the
+        // Windows 11 lifecycle pages for Home and Pro, and Enterprise and Education. Recheck before
+        // each release. 26H1 is only for new devices that came with it, and isn't offered to
+        // existing PCs. For 26H2 Home and Pro the lifecycle page says 9 October 2028; the release
+        // health page's 10 October 2028 is used, as that is the Patch Tuesday.
         "windows11": [
           { "build": 22000, "version": "21H2", "homeProEnds": "2023-10-10", "enterpriseEnds": "2024-10-08" },
           { "build": 22621, "version": "22H2", "homeProEnds": "2024-10-08", "enterpriseEnds": "2025-10-14" },
           { "build": 22631, "version": "23H2", "homeProEnds": "2025-11-11", "enterpriseEnds": "2026-11-10" },
           { "build": 26100, "version": "24H2", "homeProEnds": "2026-10-13", "enterpriseEnds": "2027-10-12" },
-          { "build": 26200, "version": "25H2", "homeProEnds": "2027-10-12", "enterpriseEnds": "2028-10-10" }
+          { "build": 26200, "version": "25H2", "homeProEnds": "2027-10-12", "enterpriseEnds": "2028-10-10" },
+          { "build": 26300, "version": "26H2", "homeProEnds": "2028-10-10", "enterpriseEnds": "2029-10-09" },
+          { "build": 28000, "version": "26H1", "homeProEnds": "2028-03-14", "enterpriseEnds": "2029-03-13" }
         ]
       },
       "outcomes": {
