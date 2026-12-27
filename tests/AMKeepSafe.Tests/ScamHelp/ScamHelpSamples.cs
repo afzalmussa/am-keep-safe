@@ -1,3 +1,4 @@
+using AMKeepSafe.Core.Browsers;
 using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Platform;
 using AMKeepSafe.Core.ScamHelp;
@@ -35,4 +36,9 @@ public static class ScamHelpSamples
 
     public static RemoteToolFinder Finder(FakeRegistry registry, params string[] running) =>
         new(Tools, registry, new FakeProcesses(running), Folders);
+
+    /// <summary>Another account approved the prompt; the signed-in person's own list holds these.</summary>
+    public static RemoteToolFinder FinderOnAnotherAccount(FakeRegistry registry, FakeAccountApps theirs) =>
+        new(Tools, registry, new FakeProcesses(), Folders,
+            new SignedInPersonAppsReader(new FakePcContext(new PcContext(false, @"PC\Admin", @"PC\Pat")), theirs));
 }

@@ -6,6 +6,7 @@ using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Configuration;
 using AMKeepSafe.Core.Fixes;
 using AMKeepSafe.Core.Licensing;
+using AMKeepSafe.Core.Platform;
 using AMKeepSafe.Core.Pro;
 using AMKeepSafe.Core.ScamHelp;
 using AMKeepSafe.Core.Logging;
@@ -110,6 +111,10 @@ public partial class App : Application
 
         var processes = new WindowsProcessList();
         var remoteTools = RemoteToolList.LoadEmbedded();
+
+        // When another account approved the administrator prompt, apps installed only for the person
+        // signed in are read from their own list as well, so neither the check nor Scam help misses them.
+        var signedInPerson = new SignedInPersonAppsReader(account, new WindowsAccountAppsReader());
         var checks = SafetyCheckSet.Create(new CheckSources(
             registry,
             processes,
@@ -122,7 +127,8 @@ public partial class App : Application
             remoteTools,
             TimeProvider.System,
             browsers,
-            account));
+            account,
+            signedInPerson));
         var catalog = CheckCatalog.LoadEmbedded();
 
         // Everything that changes the PC goes through the fix runner: preview, record, back up, change, check, log.
@@ -147,7 +153,7 @@ public partial class App : Application
         // them through the same fix runner. The report is only ever sent by the person's own choice.
         var scamHelp = new ScamHelpViewModel(
             ScamHelpText.LoadEmbedded(),
-            new RemoteToolFinder(remoteTools, registry, processes, WindowsSystemChanger.TrustedFolders),
+            new RemoteToolFinder(remoteTools, registry, processes, WindowsSystemChanger.TrustedFolders, signedInPerson),
             shell,
             dialogs,
             _log,

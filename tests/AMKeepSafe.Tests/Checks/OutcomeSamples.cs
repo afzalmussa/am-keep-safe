@@ -1,6 +1,7 @@
 using AMKeepSafe.Core.Browsers;
 using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Checks.Rules;
+using AMKeepSafe.Core.Platform;
 using AMKeepSafe.Tests.Support;
 
 namespace AMKeepSafe.Tests.Checks;
@@ -105,6 +106,8 @@ public static class OutcomeSamples
             [
                 RemoteToolsCheck.Evaluate([], tools),
                 RemoteToolsCheck.Evaluate([new FoundRemoteTool("AnyDesk", true, true)], tools),
+                RemoteToolsCheck.Evaluate([], tools, new SignedInPersonApps(@"PC\Admin", @"PC\Pat", null)),
+                RemoteToolsCheck.Evaluate([new FoundRemoteTool("AnyDesk", true, false)], tools, new SignedInPersonApps(@"PC\Admin", @"PC\Pat", null)),
             ],
             [BrowserSummaryCheck.CheckId] =
             [

@@ -178,9 +178,14 @@ When a Windows contrast theme is on, the app now uses the theme's own colours in
 
 `HighContrastThemeTests` reads both files and checks that every brush has a contrast colour and that every text colour the app puts on a background becomes a pair Windows designs to be readable. A window test checks that the swap reaches the styles themselves. A theme turned on or off while the app is open is logged and used the next time it opens.
 
+## After 0.1.3: remote control apps on the wrong account
+
+The Remote tools check and Scam help read apps installed for everyone and for the account the app runs as. When another account approved the administrator prompt, an app installed only for the signed-in person was missed, and AnyDesk is often installed that way. Unlike OneDrive, this can be fixed rather than only explained: Windows keeps a signed-in person's own settings loaded under HKEY_USERS, so `WindowsAccountAppsReader` reads their list of installed apps from there, read only. `SignedInPersonAppsReader` only does this when the app runs as a different account from the person at the screen, using the same account check as the Backups result.
+
+Apps found this way are listed like any other. Scam help shows them but never removes them, for the same reason it doesn't run any one account's uninstaller with administrator permission, and says to remove them from Installed apps. If the person's list can't be read, the check doesn't claim nothing was found: it gives a blue result, or a note under the found list, saying it couldn't see apps installed only for them. Open programs were already seen for every account, so nothing changes there.
+
 ## Open questions
 
-- **Remote tools for the wrong person.** The Remote tools check reads apps installed for everyone and for the account the app runs as. When another account approves the prompt, it misses a remote control app installed only for the signed-in person. Decide whether to say so there, as the Backups result now does.
 - **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
 - **The 159 bank line** was confirmed on 27 December 2026 on Stop Scams UK's 159 page. The page doesn't say 159 works from every phone (at launch some networks didn't carry it), so "from any UK phone" was taken out.

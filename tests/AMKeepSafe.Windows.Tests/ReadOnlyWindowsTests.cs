@@ -18,6 +18,25 @@ public class ReadOnlyWindowsTests
     private PowerShellRunner PowerShell() => new(_log);
 
     [Fact]
+    public void Reads_a_signed_in_accounts_own_list_of_installed_apps()
+    {
+        // The account running the tests is signed in, so its settings are loaded under HKEY_USERS.
+        using var me = System.Security.Principal.WindowsIdentity.GetCurrent();
+        var reader = new WindowsAccountAppsReader();
+
+        var names = reader.InstalledProgramNames(me.Name);
+
+        Assert.NotNull(names);
+        Assert.All(names, name => Assert.False(string.IsNullOrWhiteSpace(name)));
+    }
+
+    [Fact]
+    public void An_account_that_doesnt_exist_cant_be_read()
+    {
+        Assert.Null(new WindowsAccountAppsReader().InstalledProgramNames(@"NOWHERE\NoSuchPerson7f3a"));
+    }
+
+    [Fact]
     public void Registry_reader_reads_the_Windows_build()
     {
         var facts = WindowsVersionFacts.Read(new WindowsRegistryReader());

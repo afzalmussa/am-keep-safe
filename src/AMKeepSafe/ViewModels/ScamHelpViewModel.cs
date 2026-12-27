@@ -229,7 +229,7 @@ public sealed partial class ScamHelpViewModel : ObservableObject
         Tools.Clear();
         try
         {
-            _found = await Task.Run(_finder.Find).ConfigureAwait(true);
+            _found = await Task.Run(() => _finder.FindAsync(CancellationToken.None)).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
