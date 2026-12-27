@@ -18,6 +18,7 @@
     "undoInApp": "You can undo this later from \"Undo changes\" at the bottom of the window.",
     "undoViaSettings": "This switches a protection on, so AM Keep Safe will never switch it off again for you. If you ever need to, you can change it yourself in Windows Settings.",
     "undoNotNeeded": "This doesn't change any settings, so there's nothing to undo.",
+    "cantUndo": "This can't be undone. If you need the app again later, you can install it again from its own website.",
     "restartNeeded": "Windows needs a restart to finish this. You can restart whenever it suits you.",
     "nothingToDo": "This already looks fine now, so there's nothing to change.",
     "dryRunDone": "Test mode is on, so nothing was changed. What would have happened is written in the log.",
@@ -230,6 +231,23 @@
       },
       "doneText": "Done. Close Firefox and open it again for the change to take effect. A copy of the settings is kept, so you can put them back from \"Undo changes\".",
       "failedText": "Windows didn't allow the settings controlling Firefox to be removed. The details are in the log."
+    },
+    {
+      // Offered from the list of remote control apps on the Scam help tab. {name} is the app's name.
+      "id": "remove-remote-tool",
+      "checkId": "remote-access-tools",
+      "forOutcomes": [
+        "found"
+      ],
+      "buttonLabel": "Remove {name}",
+      "title": "Remove {name}",
+      "changes": {
+        "remove": {
+          "text": "Remove {name} from this PC. Its own uninstaller will open: follow its steps, and choose to remove it if it asks."
+        }
+      },
+      "doneText": "Done. {name} has been removed from this PC.",
+      "failedText": "{name} is still on this PC. Its uninstaller may have been closed before it finished. You can try again, or remove it from Installed apps in Windows Settings."
     }
   ]
 }

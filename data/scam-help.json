@@ -1,0 +1,190 @@
+{
+  // Everything the Scam help tab says. Written for the UK.
+  //
+  //   situations  What the person can say happened, each with calm steps, who to contact and
+  //               buttons. A button does one thing: open a secure web page (url), a tab in the
+  //               app (appTab) or a Windows settings page (settingsPage).
+  //   contacts    Organisations a situation can point to, by id. "checked" is true once the number
+  //               and address have been confirmed on an official source (December 2026: the National
+  //               Cyber Security Centre's phishing pages, which also confirm 7726 for texts and
+  //               report@phishing.gov.uk for emails). "checked": false still needs confirming.
+  //   remoteTools The list of remote control apps on this PC, with a button to remove each one.
+  //   report      Send to AM Software. Nothing is sent by the app itself: the person sees the
+  //               whole report first, then chooses to email it, copy it or save it.
+
+  "intro": "Scams are designed to rush and worry you. Take a breath: there's time to do this calmly. Choose what happened and you'll see what to do, step by step.",
+  "situationsHeading": "What happened?",
+  "stepsHeading": "What to do",
+  "contactsHeading": "Who can help",
+  "phoneLabel": "Phone",
+
+  "situations": [
+    {
+      "id": "pop-up",
+      "title": "A pop-up says my computer has a virus",
+      "summary": "Messages that fill the screen, sound an alarm or give a phone number to call are made by scammers, usually through a website. Windows and real antivirus never ask you to phone anyone.",
+      "steps": [
+        "Don't call the number and don't click anything in the message.",
+        "Close the web browser. If it won't close, press Ctrl, Shift and Esc together, choose the browser and click End task. Or restart your computer.",
+        "When it's open again, run the Browser check. Websites allowed to send notifications are a common source of these messages, and you can block them there.",
+        "If you've already called the number or let someone connect to your computer, choose \"I let someone connect to my computer\" above."
+      ],
+      "contacts": [ "reportFraud", "policeScotland" ],
+      "actions": [ { "label": "Open the Browser check", "appTab": "browserCheck" } ]
+    },
+    {
+      "id": "remote",
+      "title": "I let someone connect to my computer",
+      "summary": "Scammers often ask people to install an app that lets them control the computer from somewhere else. You can take control back.",
+      "steps": [
+        "Disconnect from the internet: turn off Wi-Fi from the network icon near the clock, or unplug the network cable. This ends their connection.",
+        "Remove the remote control app they used. \"Remote control apps on this PC\" below lists them, with a button to remove each one.",
+        "If you used online banking while they were connected, or told them any bank details, call your bank using the number on the back of your card.",
+        "From a different device, such as your phone, change the passwords for your email and your bank. Start with your email.",
+        "Then reconnect to the internet and run the Safety check."
+      ],
+      "contacts": [ "bank159", "reportFraud", "policeScotland" ],
+      "actions": [ { "label": "Open the Safety check", "appTab": "safetyCheck" } ]
+    },
+    {
+      "id": "money",
+      "title": "I gave my bank details or sent money",
+      "summary": "Contact your bank as soon as you can. The sooner they know, the more they can do to stop payments or get money back.",
+      "steps": [
+        "Call your bank using the number on the back of your card, or call 159, which puts you through to most UK banks.",
+        "Use a different phone if you can, or wait a few minutes first. Scammers sometimes keep the line open after you hang up.",
+        "Tell your bank exactly what happened, including any codes you were sent and passed on.",
+        "Report it to Report Fraud, or to Police Scotland if you live in Scotland. Your bank may ask for the reference number."
+      ],
+      "contacts": [ "bank159", "reportFraud", "policeScotland" ],
+      "actions": []
+    },
+    {
+      "id": "gift-cards",
+      "title": "I was asked to pay with gift cards, vouchers or cryptocurrency",
+      "summary": "No real company, bank or government department asks to be paid with gift cards, vouchers or cryptocurrency. Being asked is a sure sign of a scam.",
+      "steps": [
+        "Don't buy any more, and don't share any more codes.",
+        "If you've already bought them, keep the cards and receipts. Contact the company that issued the cards, using the number on the card or their website, and ask whether the balance can be frozen.",
+        "If you paid with cryptocurrency, contact the exchange you used through its own website.",
+        "Report it to Report Fraud, or to Police Scotland if you live in Scotland."
+      ],
+      "contacts": [ "reportFraud", "policeScotland" ],
+      "actions": []
+    },
+    {
+      "id": "call",
+      "title": "Someone phoned saying they were from Microsoft, my bank or the police",
+      "summary": "Microsoft doesn't phone people about their computers. A bank or the police will never ask you to move money, read out a code or let them connect to your computer.",
+      "steps": [
+        "Hang up. You don't need to be polite to someone who isn't who they say they are.",
+        "To check whether the call was real, contact the organisation yourself using a number you find yourself, such as the one on the back of your card or on their website.",
+        "Use a different phone if you can, or wait a few minutes first. Scammers sometimes keep the line open after you hang up.",
+        "If you let them connect to your computer, choose \"I let someone connect to my computer\" above. If you gave bank details, choose \"I gave my bank details or sent money\"."
+      ],
+      "contacts": [ "bank159", "reportFraud", "policeScotland" ],
+      "actions": []
+    },
+    {
+      "id": "message",
+      "title": "I got a text or email that doesn't seem right",
+      "summary": "Messages pretending to be from a delivery company, the bank, HMRC or the NHS are common. If you haven't clicked anything, nothing has happened.",
+      "steps": [
+        "Don't click links, open attachments or reply.",
+        "Forward a scam text to 7726. It's free.",
+        "Forward a scam email to report@phishing.gov.uk.",
+        "If you clicked a link and typed in any details, choose \"I gave my bank details or sent money\" above, and change the password for that account."
+      ],
+      "contacts": [ "reportFraud" ],
+      "actions": []
+    }
+  ],
+
+  "contacts": [
+    {
+      "id": "reportFraud",
+      "name": "Report Fraud",
+      "text": "The national service for reporting fraud and cybercrime in England, Wales and Northern Ireland.",
+      "phone": "0300 123 2040",
+      "url": "https://www.reportfraud.police.uk",
+      "urlLabel": "Open the Report Fraud website",
+      "checked": true
+    },
+    {
+      "id": "policeScotland",
+      "name": "Police Scotland",
+      "text": "If you live in Scotland, report fraud to Police Scotland.",
+      "phone": "101",
+      "url": "https://www.scotland.police.uk",
+      "urlLabel": "Open the Police Scotland website",
+      "checked": true
+    },
+    {
+      "id": "bank159",
+      "name": "Your bank",
+      "text": "Call the number on the back of your card. Or call 159 from any UK phone, which puts you through to most UK banks.",
+      "phone": "159",
+      "checked": false
+    }
+  ],
+
+  "remoteTools": {
+    "heading": "Remote control apps on this PC",
+    "intro": "These apps let someone control this computer from somewhere else. They have honest uses, such as family or an IT helper. If you don't recognise one, or a stranger asked you to install it, remove it.",
+    "checkButton": "Look for remote control apps",
+    "checkAgainButton": "Look again",
+    "checking": "Looking for remote control apps...",
+    "none": "We didn't find any of the remote control apps we know about on this PC.",
+    "installed": "Installed on this PC.",
+    "open": "Open right now, but not installed. Restart your computer to close it.",
+    "installedAndOpen": "Installed, and open right now.",
+    "cantRemove": "AM Keep Safe can't remove this one itself. You can remove it from Installed apps in Windows Settings.",
+    "installedAppsButton": "Open Installed apps",
+    "couldNotCheck": "We couldn't look for remote control apps just now. The details are in the log."
+  },
+
+  "report": {
+    "heading": "Send to AM Software",
+    "intro": "If you'd like AM Software to look into what happened, describe it below. You'll see the whole report before anything goes anywhere, and you choose how to send it. AM Software will reply to say how they can help, and whether there's any charge, before doing anything.",
+    "descriptionLabel": "What happened?",
+    "privacyNote": "Don't include passwords, PINs or security codes. AM Software will never ask for them. A full card number is removed from the report if you type one.",
+    "includeResults": "Include the results of the Safety check and Browser check",
+    "seeReportButton": "See the report",
+    "windowTitle": "Your report",
+    "windowIntro": "This is everything in the report. Nothing has been sent. Choose how you'd like to send it to AM Software.",
+    "emailButton": "Open it in my email",
+    "copyButton": "Copy it",
+    "saveButton": "Save it as a file",
+    "closeButton": "Close",
+    "emailOpened": "Your email should have opened with the report ready to send to {email}. Check it, then click Send in your email.",
+    "emailTooLong": "The report is copied, ready to paste. Your email should have opened: click in the message, then press Ctrl and V to paste the report, and send it to {email}.",
+    "emailFailed": "Your email didn't open. The report is copied, ready to paste: open your email, start a message to {email}, press Ctrl and V, then send it.",
+    "copied": "The report is copied. Paste it into a message to {email}.",
+    "saved": "Saved as {file}. You can attach it to an email to {email}.",
+    "saveFailed": "The report couldn't be saved. The details are in the log.",
+    "copyFailed": "The report couldn't be copied. You can save it as a file instead.",
+    "pasteHere": "(Paste the report here.)",
+    "emailSubject": "Report from AM Keep Safe",
+    "lines": {
+      "title": "Report from AM Keep Safe",
+      "made": "Made on {date}, and sent by choice.",
+      "situation": "What happened: {situation}",
+      "description": "In their words:",
+      "noDescription": "(Nothing written.)",
+      "safetyCheck": "Safety check, {date}:",
+      "noSafetyCheck": "The Safety check hasn't been run since AM Keep Safe was opened.",
+      "browserCheck": "Browser check:",
+      "noBrowserCheck": "The Browser check hasn't been run since AM Keep Safe was opened.",
+      "remoteTools": "Remote control apps found: {tools}",
+      "noRemoteTools": "Remote control apps found: none",
+      "about": "About this PC: AM Keep Safe {version} on {windows}.",
+      "cardRemoved": "[card number removed]"
+    }
+  },
+
+  "amSoftwareHelp": {
+    "text": "If you'd rather talk to someone, AM Software can help you check and tidy up your computer.",
+    "buttonLabel": "Contact AM Software",
+    "url": "https://www.amsoftware.uk/contact"
+  }
+}

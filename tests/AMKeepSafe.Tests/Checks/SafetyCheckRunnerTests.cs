@@ -47,6 +47,24 @@ public class SafetyCheckRunnerTests
     }
 
     [Fact]
+    public async Task Keeps_the_last_full_check_for_the_report_and_updates_it_when_one_check_runs_again()
+    {
+        var outcome = "bad";
+        var one = new StubCheck("one", _ => Task.FromResult(new CheckOutcome(outcome)));
+        var runner = Runner(one, Returns("two", "ok"));
+        Assert.Null(runner.LastRun);
+
+        await runner.RunAsync();
+        Assert.Equal(CheckStatus.Problem, runner.LastRun!.Results[0].Status);
+
+        outcome = "ok";
+        await runner.RunCheckAsync("one");
+
+        Assert.Equal(CheckStatus.Good, runner.LastRun.Results[0].Status);
+        Assert.Equal(["one", "two"], runner.LastRun.Results.Select(r => r.CheckId));
+    }
+
+    [Fact]
     public async Task A_check_that_throws_shows_as_couldnt_check_and_the_others_still_run()
     {
         var broken = new StubCheck("one", _ => throw new InvalidOperationException("boom"));

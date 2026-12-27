@@ -5,6 +5,7 @@ using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Configuration;
 using AMKeepSafe.Core.Fixes;
+using AMKeepSafe.Core.ScamHelp;
 using AMKeepSafe.Core.Logging;
 using AMKeepSafe.Core.Undo;
 using AMKeepSafe.Services;
@@ -80,16 +81,18 @@ public partial class App : Application
             browserText,
             _log);
 
+        var processes = new WindowsProcessList();
+        var remoteTools = RemoteToolList.LoadEmbedded();
         var checks = SafetyCheckSet.Create(new CheckSources(
             registry,
-            new WindowsProcessList(),
+            processes,
             new WindowsUpdateInfo(powerShell),
             new AntivirusInfo(powerShell),
             new FirewallInfo(powerShell),
             new EncryptionInfo(powerShell),
             new SecureBootTpmInfo(powerShell),
             new Smb1Info(powerShell),
-            RemoteToolList.LoadEmbedded(),
+            remoteTools,
             TimeProvider.System,
             browsers));
         var catalog = CheckCatalog.LoadEmbedded();
@@ -107,11 +110,33 @@ public partial class App : Application
         MainViewModel? main = null;
         void GoToTab(AppTab tab) => main?.GoToTab(tab);
 
-        var safetyCheck = new SafetyCheckViewModel(
-            new SafetyCheckRunner(checks, catalog, _log), catalog, shell, dialogs, _log, fixes, new ResultLinks(browserText.PageAddress, GoToTab));
+        var links = new ResultLinks(browserText.PageAddress, GoToTab);
+        var safetyRunner = new SafetyCheckRunner(checks, catalog, _log);
+        var safetyCheck = new SafetyCheckViewModel(safetyRunner, catalog, shell, dialogs, _log, fixes, links);
         var browserCheck = new BrowserCheckViewModel(browsers, shell, dialogs, _log, fixes, new WindowsBrowserProcesses(_log), GoToTab);
 
-        var viewModel = main = new MainViewModel(_log, shell, dialogs, settings, options, safetyCheck, undo, browserCheck);
+        // Scam help finds remote control apps from the same list as the Safety check, and removes
+        // them through the same fix runner. The report is only ever sent by the person's own choice.
+        var scamHelp = new ScamHelpViewModel(
+            ScamHelpText.LoadEmbedded(),
+            new RemoteToolFinder(remoteTools, registry, processes, WindowsSystemChanger.TrustedFolders),
+            shell,
+            dialogs,
+            _log,
+            new ReportOutput(_log),
+            new ReportSources(
+                () => safetyRunner.LastRun,
+                () => browsers.LastReport,
+                catalog.StatusLabels,
+                settings.ReportEmailOrDefault,
+                AppInfo.Version,
+                systemInfo.WindowsDescription,
+                TimeProvider.System),
+            fixes,
+            links,
+            safetyCheck.RefreshAsync);
+
+        var viewModel = main = new MainViewModel(_log, shell, dialogs, settings, options, safetyCheck, undo, browserCheck, scamHelp);
 
         var window = new MainWindow { DataContext = viewModel };
         MainWindow = window;

@@ -32,6 +32,12 @@ public enum ChangeKind
 
     /// <summary>Something run once, such as a virus scan. Changes no setting.</summary>
     Task,
+
+    /// <summary>
+    /// Removes an app by running its own uninstaller, found from its entry in Windows' list of
+    /// installed apps: installed or removed. Can't be undone.
+    /// </summary>
+    Uninstall,
 }
 
 /// <summary>How a change can be reversed.</summary>
@@ -48,6 +54,9 @@ public enum UndoSupport
 
     /// <summary>Nothing to undo, for example a virus scan.</summary>
     NotNeeded,
+
+    /// <summary>Can't be reversed, such as removing an app. The preview says so before anything happens.</summary>
+    CantUndo,
 }
 
 /// <summary>
@@ -96,6 +105,9 @@ public sealed record SettingChange
     public const string Present = "present";
     public const string Absent = "absent";
 
+    public const string Installed = "installed";
+    public const string Removed = "removed";
+
     /// <summary>True for removing a key or file, which must be backed up first.</summary>
     public bool IsRemoval => Kind is ChangeKind.RegistryKey or ChangeKind.File && To == Absent;
 
@@ -111,6 +123,7 @@ public sealed record SettingChange
         ChangeKind.RegistryKey => $@"Registry key {(Root == RegistryRoot.CurrentUser ? "HKCU" : "HKLM")}\{RegistryKey} and everything in it: from {From ?? "unknown"} to {To}{ContentsText}",
         ChangeKind.File => $"File {Target}: from {From ?? "unknown"} to {To}{ContentsText}",
         ChangeKind.Task => $"Runs \"{Target}\" once. No settings change.",
+        ChangeKind.Uninstall => $@"Runs the uninstaller for ""{Target}"" listed at HKLM\{RegistryKey}{ContentsText}",
         _ => $"{Kind} {Target}: from {From} to {To}",
     };
 

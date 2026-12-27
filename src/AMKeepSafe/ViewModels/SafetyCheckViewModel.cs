@@ -97,30 +97,37 @@ public sealed partial class SafetyCheckViewModel(
         item.IsBusy = true;
         try
         {
-            if (!await fixes!.RunAsync(fix).ConfigureAwait(true))
+            if (await fixes!.RunAsync(fix).ConfigureAwait(true))
             {
-                return;
+                await RefreshAsync(item.CheckId).ConfigureAwait(true);
             }
-
-            if (await runner.RunCheckAsync(item.CheckId).ConfigureAwait(true) is not { } fresh)
-            {
-                return;
-            }
-
-            _latest = _latest.Select(r => r.CheckId == fresh.CheckId ? fresh : r).ToList();
-            var index = Results.IndexOf(item);
-            if (index >= 0)
-            {
-                // Stays where it is, so nothing jumps around under the person's mouse.
-                Results[index] = Wrap(fresh);
-            }
-
-            Headline = SafetyCheckSummary.Headline(_latest, catalog.Summary);
         }
         finally
         {
             item.IsBusy = false;
         }
+    }
+
+    /// <summary>
+    /// Checks one thing again so its result shows what's true now, for example after a fix or after
+    /// an app was removed on the Scam help tab. Does nothing if the Safety check hasn't been run.
+    /// </summary>
+    public async Task RefreshAsync(string checkId)
+    {
+        if (!HasResults || await runner.RunCheckAsync(checkId).ConfigureAwait(true) is not { } fresh)
+        {
+            return;
+        }
+
+        _latest = _latest.Select(r => r.CheckId == fresh.CheckId ? fresh : r).ToList();
+        var index = Results.ToList().FindIndex(r => r.CheckId == checkId);
+        if (index >= 0)
+        {
+            // Stays where it is, so nothing jumps around under the person's mouse.
+            Results[index] = Wrap(fresh);
+        }
+
+        Headline = SafetyCheckSummary.Headline(_latest, catalog.Summary);
     }
 
     [RelayCommand]

@@ -1,0 +1,209 @@
+<UserControl x:Class="AMKeepSafe.Views.ScamHelpView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:AMKeepSafe.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ScamHelpViewModel}">
+
+    <UserControl.Resources>
+        <!-- A big, full-width choice. Radio buttons, so screen readers say which one is chosen. -->
+        <Style x:Key="SituationChoice" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusOutline}" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Chrome" CornerRadius="6" BorderThickness="2" Padding="16,10" MinHeight="48"
+                                BorderBrush="{StaticResource BorderBrush}" Background="{StaticResource SurfaceBrush}">
+                            <DockPanel>
+                                <Ellipse x:Name="Dot" DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,14,0" VerticalAlignment="Center"
+                                         Stroke="{StaticResource TextBrush}" StrokeThickness="2" Fill="{StaticResource SurfaceBrush}" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource SubtleHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource LinkBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource StatusGoodBackgroundBrush}" />
+                                <Setter TargetName="Dot" Property="Fill" Value="{StaticResource LinkBrush}" />
+                                <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource LinkBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="ActionButton" DataType="{x:Type vm:ResultActionViewModel}">
+            <Button Content="{Binding Label}" Command="{Binding OpenCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,8" />
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="Wrap">
+            <WrapPanel />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="32,28" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Scam help" Style="{StaticResource HeadingText}" />
+            <TextBlock Text="{Binding Text.Intro}" Style="{StaticResource BodyText}" Margin="0,10,0,0" />
+
+            <!-- What happened -->
+            <TextBlock Text="{Binding Text.SituationsHeading}" Style="{StaticResource SubheadingText}" Margin="0,24,0,12" />
+            <ItemsControl ItemsSource="{Binding Situations}" Focusable="False" AutomationProperties.Name="{Binding Text.SituationsHeading}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:SituationViewModel}">
+                        <RadioButton GroupName="Situation" Style="{StaticResource SituationChoice}"
+                                     IsChecked="{Binding IsSelected}"
+                                     Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                     CommandParameter="{Binding}"
+                                     AutomationProperties.Name="{Binding Title}">
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                        </RadioButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- What to do: the chosen situation -->
+            <!-- Nothing shows until a situation is chosen. -->
+            <ContentControl Content="{Binding Selected}" Focusable="False">
+                <ContentControl.ContentTemplate>
+                    <DataTemplate DataType="{x:Type vm:SituationViewModel}">
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="24,20"
+                    AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding Title}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SubheadingText}" />
+                    <TextBlock Text="{Binding Summary}" Style="{StaticResource BodyText}" Margin="0,10,0,0" />
+
+                    <TextBlock Text="{Binding DataContext.Text.StepsHeading, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource SubheadingText}"
+                               FontSize="18" Margin="0,18,0,6" />
+                    <ItemsControl ItemsSource="{Binding Steps}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:StepViewModel}">
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding NumberText}" Style="{StaticResource BodyText}" FontWeight="Bold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Text}" Style="{StaticResource BodyText}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl ItemsSource="{Binding Actions}" ItemTemplate="{StaticResource ActionButton}" ItemsPanel="{StaticResource Wrap}"
+                                  Focusable="False" Margin="0,12,0,0"
+                                  Visibility="{Binding HasActions, Converter={StaticResource BoolToVisibility}}" />
+
+                    <StackPanel Visibility="{Binding HasContacts, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding DataContext.Text.ContactsHeading, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource SubheadingText}"
+                                   FontSize="18" Margin="0,14,0,6" />
+                        <ItemsControl ItemsSource="{Binding Contacts}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ContactViewModel}">
+                                    <Border Padding="16,12" Margin="0,0,0,10" CornerRadius="6" Background="{StaticResource LightBrush}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource BodyText}" Margin="0,4,0,0" />
+                                            <TextBlock Text="{Binding PhoneText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" Margin="0,6,0,0"
+                                                       Visibility="{Binding HasPhone, Converter={StaticResource BoolToVisibility}}" />
+                                            <ContentControl Content="{Binding Website}" ContentTemplate="{StaticResource ActionButton}" Focusable="False"
+                                                            Margin="0,10,0,0" HorizontalAlignment="Left"
+                                                            Visibility="{Binding HasWebsite, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
+
+            <!-- Remote control apps -->
+            <Border Style="{StaticResource Card}" Margin="0,24,0,0" Padding="24,20">
+                <StackPanel>
+                    <TextBlock Text="{Binding Text.RemoteTools.Heading}" Style="{StaticResource SubheadingText}" />
+                    <TextBlock Text="{Binding Text.RemoteTools.Intro}" Style="{StaticResource BodyText}" Margin="0,10,0,0" />
+                    <Button Content="{Binding CheckToolsButtonText}" Command="{Binding CheckToolsCommand}" Style="{StaticResource PrimaryButton}"
+                            Margin="0,16,0,0" HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding Text.RemoteTools.Checking}" Style="{StaticResource MutedText}" Margin="0,12,0,0"
+                               AutomationProperties.LiveSetting="Polite"
+                               Visibility="{Binding IsLookingForTools, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding ToolsMessage}" Style="{StaticResource BodyText}" Margin="0,14,0,0"
+                               AutomationProperties.LiveSetting="Polite"
+                               Visibility="{Binding HasToolsMessage, Converter={StaticResource BoolToVisibility}}" />
+
+                    <ItemsControl ItemsSource="{Binding Tools}" Focusable="False" Margin="0,14,0,0"
+                                  AutomationProperties.Name="{Binding Text.RemoteTools.Heading}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:RemoteToolViewModel}">
+                                <Border Padding="16,12" Margin="0,0,0,10" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderBrush}"
+                                        AutomationProperties.Name="{Binding AccessibleName}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource BodyText}" Margin="0,4,0,0" />
+                                        <Button Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" Style="{StaticResource SecondaryButton}"
+                                                Margin="0,10,0,0" HorizontalAlignment="Left"
+                                                Visibility="{Binding CanRemove, Converter={StaticResource BoolToVisibility}}" />
+                                        <StackPanel Visibility="{Binding ShowCantRemove, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{Binding CantRemoveText}" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+                                            <Button Content="{Binding InstalledAppsLabel}" Command="{Binding OpenInstalledAppsCommand}" Style="{StaticResource SecondaryButton}"
+                                                    Margin="0,10,0,0" HorizontalAlignment="Left" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Send to AM Software -->
+            <Border Style="{StaticResource Card}" Margin="0,24,0,0" Padding="24,20">
+                <StackPanel>
+                    <TextBlock Text="{Binding Text.Report.Heading}" Style="{StaticResource SubheadingText}" />
+                    <TextBlock Text="{Binding Text.Report.Intro}" Style="{StaticResource BodyText}" Margin="0,10,0,0" />
+
+                    <Border Margin="0,14,0,0" Padding="14,10" CornerRadius="6" BorderThickness="1"
+                            Background="{StaticResource WarningBackgroundBrush}" BorderBrush="{StaticResource WarningBorderBrush}">
+                        <TextBlock Text="{Binding Text.Report.PrivacyNote}" Style="{StaticResource BodyText}" />
+                    </Border>
+
+                    <Label Content="{Binding Text.Report.DescriptionLabel}" Target="{Binding ElementName=DescriptionBox}"
+                           FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Padding="0" Margin="0,16,0,6" />
+                    <TextBox x:Name="DescriptionBox" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="260" VerticalScrollBarVisibility="Auto"
+                             FontSize="16" Padding="8" BorderBrush="{StaticResource TextBrush}"
+                             AutomationProperties.Name="{Binding Text.Report.DescriptionLabel}" />
+
+                    <CheckBox IsChecked="{Binding IncludeResults}" Style="{StaticResource ChoiceCheckBox}" Margin="0,16,0,0">
+                        <TextBlock Text="{Binding Text.Report.IncludeResults}" Style="{StaticResource BodyText}" />
+                    </CheckBox>
+
+                    <Button Content="{Binding Text.Report.SeeReportButton}" Command="{Binding SeeReportCommand}" Style="{StaticResource PrimaryButton}"
+                            Margin="0,18,0,0" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- Paid help from AM Software. Only here, never next to a check result. -->
+            <Border Style="{StaticResource Card}" Margin="0,24,0,8" Padding="24,20">
+                <StackPanel>
+                    <TextBlock Text="{Binding Text.AmSoftwareHelp.Text}" Style="{StaticResource BodyText}" />
+                    <ContentControl Content="{Binding HelpOffer}" ContentTemplate="{StaticResource ActionButton}" Focusable="False"
+                                    Margin="0,12,0,0" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -93,6 +93,10 @@ internal sealed class FakeDialogs : IDialogService
 
     public void ShowUndo(UndoViewModel undo) => UndoShown.Add(undo);
 
+    public List<ReportViewModel> Reports { get; } = [];
+
+    public void ShowReport(ReportViewModel report) => Reports.Add(report);
+
     public List<string> Questions { get; } = [];
 
     /// <summary>What the person answers to a yes/no question.</summary>
@@ -196,5 +200,44 @@ internal sealed class MemoryJournal : IUndoJournal
 
         Entries[index] = change(Entries[index]);
         return true;
+    }
+}
+
+/// <summary>The person's email, clipboard and Documents folder, in memory.</summary>
+internal sealed class FakeReportOutput : IReportOutput
+{
+    public bool EmailWorks { get; set; } = true;
+    public bool CopyWorks { get; set; } = true;
+    public bool SaveWorks { get; set; } = true;
+
+    public List<string> EmailLinks { get; } = [];
+    public List<string> Copied { get; } = [];
+    public List<(string FileName, string Text)> Saved { get; } = [];
+
+    public bool OpenEmail(string mailtoLink)
+    {
+        EmailLinks.Add(mailtoLink);
+        return EmailWorks;
+    }
+
+    public bool Copy(string text)
+    {
+        if (CopyWorks)
+        {
+            Copied.Add(text);
+        }
+
+        return CopyWorks;
+    }
+
+    public string? SaveToDocuments(string fileName, string text)
+    {
+        if (!SaveWorks)
+        {
+            return null;
+        }
+
+        Saved.Add((fileName, text));
+        return $@"C:\Users\Pat\Documents\{fileName}";
     }
 }

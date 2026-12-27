@@ -85,9 +85,7 @@ public sealed class RemoteToolList
         foreach (var tool in Tools)
         {
             var isOpen = tool.Programs.Any(running.Contains);
-            var isInstalled = !tool.OnlyWhenOpen && installed.Any(name =>
-                tool.InstalledNames.Any(n => name.Contains(n, StringComparison.OrdinalIgnoreCase))
-                && !tool.NotNames.Any(n => name.Contains(n, StringComparison.OrdinalIgnoreCase)));
+            var isInstalled = installed.Any(name => IsInstalledAs(tool, name));
 
             if (isOpen || isInstalled)
             {
@@ -97,6 +95,12 @@ public sealed class RemoteToolList
 
         return found;
     }
+
+    /// <summary>True if an app in Windows' list of installed apps, by its shown name, is this tool.</summary>
+    public static bool IsInstalledAs(RemoteTool tool, string displayName) =>
+        !tool.OnlyWhenOpen
+        && tool.InstalledNames.Any(n => displayName.Contains(n, StringComparison.OrdinalIgnoreCase))
+        && !tool.NotNames.Any(n => displayName.Contains(n, StringComparison.OrdinalIgnoreCase));
 
     private sealed record FileShape
     {

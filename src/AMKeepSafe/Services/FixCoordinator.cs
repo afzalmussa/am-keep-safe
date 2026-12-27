@@ -18,10 +18,13 @@ public sealed class FixCoordinator(IReadOnlyList<IFix> fixes, FixCatalog catalog
         catalog.For(checkId, outcomeCode).Where(d => fixes.Any(f => f.Id == d.Id)).ToList();
 
     /// <returns>True if anything may have changed, so the result should be checked again.</returns>
-    public async Task<bool> RunAsync(FixDefinition definition, CancellationToken cancellationToken = default)
+    public Task<bool> RunAsync(FixDefinition definition, CancellationToken cancellationToken = default) =>
+        RunAsync(fixes.Single(f => f.Id == definition.Id), definition, cancellationToken);
+
+    /// <summary>Runs a fix made for one thing, such as removing one app, with the same preview and logging as every other fix.</summary>
+    public async Task<bool> RunAsync(IFix fix, FixDefinition definition, CancellationToken cancellationToken = default)
     {
         log.Info($"User clicked \"{definition.ButtonLabel}\" ({definition.Id}).");
-        var fix = fixes.Single(f => f.Id == definition.Id);
 
         IReadOnlyList<SettingChange> changes;
         try

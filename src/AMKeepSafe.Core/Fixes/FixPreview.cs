@@ -75,6 +75,7 @@ public sealed class FixPreview
     {
         UndoSupport.InApp => text.UndoInApp,
         UndoSupport.ViaSettings => text.UndoViaSettings,
+        UndoSupport.CantUndo => text.CantUndo,
         _ => text.UndoNotNeeded,
     };
 }
