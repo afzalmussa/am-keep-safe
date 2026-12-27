@@ -63,6 +63,25 @@ public class RepositoryFileTests
     }
 
     [Fact]
+    public void Release_workflow_can_be_run_by_hand_for_a_tag_and_builds_that_tag()
+    {
+        var workflow = RepoFiles.Read(".github", "workflows", "release.yml").Replace("\r\n", "\n");
+
+        Assert.Contains("\n  workflow_dispatch:\n    inputs:\n      tag:", workflow);
+        Assert.Contains("TAG: ${{ inputs.tag || github.ref_name }}", workflow);
+        Assert.Contains("ref: refs/tags/${{ env.TAG }}", workflow);
+
+        // The typed tag is only used to name the run and set TAG. Scripts read it through $env:TAG,
+        // so it's never pasted into a script where it could run as a command.
+        var usesOfInput = workflow.Split('\n').Where(line => line.Contains("inputs.tag", StringComparison.Ordinal)).Select(line => line.Trim());
+        Assert.All(usesOfInput, line => Assert.True(line.StartsWith("group: ", StringComparison.Ordinal) || line.StartsWith("TAG: ", StringComparison.Ordinal), line));
+
+        // The version check comes before the checkout, so a mistyped tag fails straight away.
+        Assert.True(workflow.IndexOf("Work out the version from the tag", StringComparison.Ordinal)
+                    < workflow.IndexOf("actions/checkout", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Release_workflow_adds_the_files_to_a_release_made_on_the_Releases_page()
     {
         var workflow = RepoFiles.Read(".github", "workflows", "release.yml");

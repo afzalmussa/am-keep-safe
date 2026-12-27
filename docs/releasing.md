@@ -48,6 +48,8 @@ PCs with the weekly check turned on keep running the copy in Program Files until
 
 ## If something goes wrong
 
+- **The release has no files.** Check the [Actions page](https://github.com/afzalmussa/am-keep-safe/actions) for a **Release** run. If there isn't one, GitHub didn't start it (this happened with a release first saved as a draft). Open **Release** on the left, click **Run workflow**, type the release's tag (for example `v0.1.4`) and click the green **Run workflow** button. It builds that tag and adds the files to the release, keeping its notes. Running it again for the same tag replaces the files with a fresh build.
+
 - **The workflow failed.** Nothing is published. Open the run, fix the problem on `main`, delete the tag (`git push origin :refs/tags/v0.1.0` and `git tag -d v0.1.0`) and tag again.
 - **A bad release went out.** Don't change it in place. Fix it on `main` and release the next fix version, for example `v0.1.1`. If it's serious, mark the bad release as a pre-release on GitHub so the download link goes back to the one before.
 
