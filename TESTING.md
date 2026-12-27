@@ -149,9 +149,7 @@ Test the live store only with a 100% discount code, never a real card, and switc
 These couldn't be checked from the build machine:
 
 - The `edge://` page addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page given on the command line.
-- The extension ids in `data/extensions-known-bad.json`, which came from public reports and are marked unconfirmed.
 - winget's real output, which the app reads by column position.
-- The 159 bank phone line in `data/scam-help.json`, which is marked unconfirmed and isn't shown as checked.
 
 ## Reporting a problem
 
