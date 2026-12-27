@@ -138,7 +138,25 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **The Pro tab** now says where the licence stands and has "Your licence" and "Get AM Keep Safe Pro" buttons. The Pro features themselves come in phase 7.
 
+## Phase 7: Pro features
+
+**Everything Pro is on the Pro tab.** No Pro button or wording appears next to a result (trust rule 2), and the existing tests that scan the Safety check, Browser check and Scam help tabs for Pro still pass. On the free version the Pro tab only describes Pro; the features themselves are hidden. Each command checks `FeatureCatalog` again before it runs, so a licence that ends while the app is open stops the next click, not one already running. Turning the weekly check off is always allowed, so nothing is left scheduled after Pro ends.
+
+**Weekly check.** Copied from AM Speed Up's monthly tune-up: the same scheduled task set-up (runs as the signed-in person with full rights, no stored password, catches up if the PC was off), the same copy of the app in Program Files so the task can't be pointed at a file anyone could swap, and the same update of that copy when a newer version opens. It runs weekly at noon on the day it was turned on, starting a week later. It runs on battery too, since a check is light. With `--weekly-check` the app shows no window, checks the licence if due, runs the Safety check, saves it, and only shows a window if a result became worse than last time (good to amber or red, amber to red). "Couldn't check" never counts as a change either way, so a slow Windows Update answer doesn't cause a notice. The window says which checks, with "Open AM Keep Safe" and "Not now" (the default). Opening shows those results without checking again. If the app is already open, the weekly check steps aside rather than interrupt. Without Pro it logs why and does nothing.
+
+**History.** Saved only while Pro is on, newest first, up to 150 checks (about two years of weekly checks plus ones run by hand). Each entry keeps the check id, title, status and summary. It's described by name ("Worth a look: Firewall, Backups"), never by a count. A broken file is logged and starts again rather than stopping the app.
+
+**Fix everything recommended.** One preview with every change, one confirmation, then the same fix runner as "Fix this": guard, journal, backup, read back, log. It picks the first fix `fixes.json` lists for each red or amber result, and only from the settings fixes (firewall, UAC, Defender real-time and updates, Windows Update service, Remote Desktop, SMB1, System Restore). Left out on purpose: the Defender scan (slow, changes nothing), removing a remote control app (can't be undone, needs judgement) and removing browser settings (the browser has to be closed first). The Safety check runs again afterwards.
+
+**App updates.** `winget upgrade` is read by column position from the header line, so it works in any language winget prints. An id that winget cut short with "..." is listed but can't be chosen, and only ids made of letters, digits, dots, dashes, plus signs and underscores are passed back. Arguments go to winget one by one, never as a command line. Updates run with `--exact --silent` and winget's agreement flags. If App Installer isn't on the PC, the tab says where to get it. In test mode updates are only logged. The confirmation lists every app and its versions and says the update can't be undone.
+
+**Printable report.** A self-contained HTML page with print styles, saved in Documents as "AM Keep Safe report yyyy-MM-dd HHmm.html" and opened with the default browser. Every piece of text is HTML-encoded. It includes the headline, every result most important first with what to do for red and amber ones, a line saying it only covers what AM Keep Safe checks, and up to 10 earlier checks from the history.
+
+**Words.** All the Pro text is in `Core/Pro/ProText.cs`, so the wording tests check it with everything else.
+
 ## Open questions
+
+- **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
 
 - **OneDrive folders for the wrong person.** The Browser check now says when it's checking a different account (see phase 4). The Safety check's OneDrive backup result doesn't yet, so on a PC where a standard user approves the prompt with another account it reads the administrator's OneDrive. Decide in a later phase whether to add the same note there.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.

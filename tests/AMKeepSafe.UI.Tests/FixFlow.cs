@@ -42,9 +42,11 @@ internal sealed class FixFlow
 
     public UndoViewModel Undo { get; }
 
-    public SafetyCheckViewModel SafetyCheck() =>
-        new(new SafetyCheckRunner([new FirewallStub(Changer), new RemoteDesktopStub(Changer), new AntivirusStub()], SampleChecks.Catalog, Log),
-            SampleChecks.Catalog, Shell, Dialogs, Log, Coordinator);
+    public SafetyCheckRunner CheckRunner() =>
+        new([new FirewallStub(Changer), new RemoteDesktopStub(Changer), new AntivirusStub()], SampleChecks.Catalog, Log);
+
+    public SafetyCheckViewModel SafetyCheck(SafetyCheckRunner? runner = null) =>
+        new(runner ?? CheckRunner(), SampleChecks.Catalog, Shell, Dialogs, Log, Coordinator);
 
     private sealed class FirewallStub(FakeChanger changer) : ISafetyCheck
     {

@@ -45,6 +45,9 @@ public sealed partial class SafetyCheckViewModel(
 
     public string CheckButtonText => HasResults ? "Check again" : "Check my PC";
 
+    /// <summary>Raised on the screen's thread after every full Safety check, with the results.</summary>
+    public event Action<SafetyCheckSnapshot>? Checked;
+
     public string WhatWeCheckedLink => catalog.Summary.WhatWeCheckedLink;
 
     [RelayCommand(AllowConcurrentExecutions = false)]
@@ -63,21 +66,32 @@ public sealed partial class SafetyCheckViewModel(
                 ProgressText = $"Checking your PC. {p.Done} of {p.Total} checks done.";
             });
 
-            _latest = await runner.RunAsync(progress).ConfigureAwait(true);
-
-            Results.Clear();
-            foreach (var result in SafetyCheckSummary.InDisplayOrder(_latest))
+            ShowResults(await runner.RunAsync(progress).ConfigureAwait(true));
+            if (runner.LastRun is { } snapshot)
             {
-                Results.Add(Wrap(result));
+                Checked?.Invoke(snapshot);
             }
-
-            Headline = SafetyCheckSummary.Headline(_latest, catalog.Summary);
-            HasResults = true;
         }
         finally
         {
             IsChecking = false;
         }
+    }
+
+    /// <summary>Shows a Safety check that has already run, such as the weekly one, without running it again.</summary>
+    public void Show(SafetyCheckSnapshot snapshot) => ShowResults(snapshot.Results);
+
+    private void ShowResults(IReadOnlyList<CheckResult> results)
+    {
+        _latest = results;
+        Results.Clear();
+        foreach (var result in SafetyCheckSummary.InDisplayOrder(_latest))
+        {
+            Results.Add(Wrap(result));
+        }
+
+        Headline = SafetyCheckSummary.Headline(_latest, catalog.Summary);
+        HasResults = true;
     }
 
     private CheckResultViewModel Wrap(CheckResult result) => new(

@@ -27,8 +27,10 @@ public sealed partial class MainViewModel : ObservableObject
         UndoViewModel? undo = null,
         BrowserCheckViewModel? browserCheck = null,
         ScamHelpViewModel? scamHelp = null,
-        LicenceManager? licence = null)
+        LicenceManager? licence = null,
+        ProViewModel? pro = null)
     {
+        Pro = pro;
         _licence = licence;
         if (licence is not null)
         {
@@ -60,6 +62,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The Browser check tab.</summary>
     public BrowserCheckViewModel? BrowserCheck { get; }
+
+    /// <summary>The Pro features on the Pro tab. Only shown while Pro is on.</summary>
+    public ProViewModel? Pro { get; }
 
     /// <summary>The Scam help tab.</summary>
     public ScamHelpViewModel? ScamHelp { get; }

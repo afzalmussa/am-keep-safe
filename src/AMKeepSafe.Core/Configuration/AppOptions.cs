@@ -6,6 +6,11 @@ namespace AMKeepSafe.Core.Configuration;
 /// </summary>
 public sealed record AppOptions(bool DryRun, IReadOnlyList<string> UnknownArguments)
 {
+    /// <summary>Started by the weekly check scheduled task: run the Safety check with no window, then close.</summary>
+    public const string WeeklyCheckFlag = "--weekly-check";
+
+    public bool WeeklyCheck { get; init; }
+
     /// <summary>Runs everything as normal but changes nothing, only logging what it would have done (trust rule 11).</summary>
     public const string DryRunFlag = "--dry-run";
 
@@ -14,6 +19,7 @@ public sealed record AppOptions(bool DryRun, IReadOnlyList<string> UnknownArgume
     public static AppOptions Parse(IEnumerable<string>? args)
     {
         var dryRun = false;
+        var weeklyCheck = false;
         var unknown = new List<string>();
 
         foreach (var raw in args ?? [])
@@ -34,12 +40,15 @@ public sealed record AppOptions(bool DryRun, IReadOnlyList<string> UnknownArgume
                 case "/dryrun":
                     dryRun = true;
                     break;
+                case WeeklyCheckFlag:
+                    weeklyCheck = true;
+                    break;
                 default:
                     unknown.Add(arg);
                     break;
             }
         }
 
-        return new AppOptions(dryRun, unknown);
+        return new AppOptions(dryRun, unknown) { WeeklyCheck = weeklyCheck };
     }
 }
