@@ -95,6 +95,7 @@ public static class OutcomeSamples
                 BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], false), backup),
                 BackupCheck.Evaluate(new BackupFacts(false, [], true), backup),
                 BackupCheck.Evaluate(new BackupFacts(false, [], false), backup),
+                BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], true), backup, new PcContext(false, @"PC\Admin", @"PC\Pat")),
             ],
             [RemoteDesktopCheck.CheckId] = [RemoteDesktopCheck.Evaluate(1, false), RemoteDesktopCheck.Evaluate(0, false)],
             [Smb1Check.CheckId] = [Smb1Check.Evaluate(new Smb1Facts(FeatureState.Disabled, false)), Smb1Check.Evaluate(new Smb1Facts(FeatureState.Enabled, true))],

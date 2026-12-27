@@ -388,6 +388,7 @@
       "parameters": {
         "viaOneDrive": "OneDrive is backing up your {folders} folders.",
         "viaFileHistory": "File History is backing up your files.",
+        "differentAccount": "AM Keep Safe is running as {runningAs}, so it could only see OneDrive for that account, not for {signedIn}. To see whether OneDrive is backing up {signedIn}'s files, open OneDrive while {signedIn} is signed in.",
         "folderNames": {
           "Desktop": "Desktop",
           "Documents": "Documents",
@@ -397,11 +398,11 @@
       "outcomes": {
         "allOn": {
           "status": "good",
-          "summary": "{backupHow} System Restore is on too, so Windows can be wound back if an update or app causes trouble."
+          "summary": "{backupHow} System Restore is on too, so Windows can be wound back if an update or app causes trouble.{accountNote}"
         },
         "restoreOff": {
           "status": "attention",
-          "summary": "{backupHow} System Restore is off, though. It lets Windows be wound back if an update or app causes trouble, without touching your files.",
+          "summary": "{backupHow} System Restore is off, though. It lets Windows be wound back if an update or app causes trouble, without touching your files.{accountNote}",
           "howToFix": [
             "Click \"Open System Restore settings\" below.",
             "Select the drive marked (System) and click \"Configure\".",
@@ -411,7 +412,7 @@
         },
         "noFileBackup": {
           "status": "attention",
-          "summary": "Is your stuff backed up? We couldn't see File History or OneDrive backing up your files. If you back up another way, such as to an external drive, you can ignore this.",
+          "summary": "Is your stuff backed up? We couldn't see File History or OneDrive backing up your files. If you back up another way, such as to an external drive, you can ignore this.{accountNote}",
           "howToFix": [
             "The simplest option is OneDrive: open it from the Start menu and choose to back up your Desktop, Documents and Pictures folders.",
             "Or plug in an external drive, click \"Open backup settings\" below and turn on File History."
@@ -420,7 +421,7 @@
         },
         "nothingOn": {
           "status": "attention",
-          "summary": "Is your stuff backed up? We couldn't see File History or OneDrive backing up your files, and System Restore is off. If you back up your files another way, such as to an external drive, it's still worth turning System Restore on.",
+          "summary": "Is your stuff backed up? We couldn't see File History or OneDrive backing up your files, and System Restore is off. If you back up your files another way, such as to an external drive, it's still worth turning System Restore on.{accountNote}",
           "howToFix": [
             "For your files, the simplest option is OneDrive: open it from the Start menu and choose to back up your Desktop, Documents and Pictures folders.",
             "For System Restore, click \"Open System Restore settings\" below, select the drive marked (System), click \"Configure\" and choose \"Turn on system protection\"."

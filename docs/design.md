@@ -162,11 +162,14 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **Releases.** Unchanged workflow: a `v*` tag tests, builds, checksums and publishes `AMKeepSafe.exe`. The README's screenshots are in `assets/screenshots`, cropped from the CI screenshots artifact.
 
+## After 0.1.0: OneDrive on the wrong account
+
+The open question from phase 4 is decided. OneDrive is set up per Windows account, so when a standard user approves the administrator prompt with another account, the app can only see the administrator's OneDrive. The Backups result now asks which account it's running as (the same check the Browser check uses, asked once per session and remembered). On a different account it doesn't count OneDrive at all, so someone else's backup can never show as the person's own, and it adds a note saying whose OneDrive it could see and how to check theirs. File History and System Restore still count, because they cover the whole PC. If the account can't be told, the result works as before.
+
 ## Open questions
 
 - **High contrast themes.** Decide whether the app should switch to Windows' own colours when a contrast theme is on.
 - **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
-- **OneDrive folders for the wrong person.** The Browser check now says when it's checking a different account (see phase 4). The Safety check's OneDrive backup result doesn't yet, so on a PC where a standard user approves the prompt with another account it reads the administrator's OneDrive. Decide in a later phase whether to add the same note there.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
 - **Known-bad add-on ids** were confirmed on 27 December 2026. The five GitLab ids match GitLab's own report. Koi Security's RedDirection post no longer opens (it redirects elsewhere), so the two Koi ids were checked against Koi's indicators as republished by eSentire, and one of them on Koi's own Koidex page. Both reports name more add-ons than the list holds (GitLab 16, Koi 18); adding the rest is a separate decision.
 - **The 159 bank line** was confirmed on 27 December 2026 on Stop Scams UK's 159 page. The page doesn't say 159 works from every phone (at launch some networks didn't carry it), so "from any UK phone" was taken out.

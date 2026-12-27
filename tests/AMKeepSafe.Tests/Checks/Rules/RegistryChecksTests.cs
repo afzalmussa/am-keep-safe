@@ -1,3 +1,4 @@
+using AMKeepSafe.Core.Browsers;
 using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Platform;
@@ -161,5 +162,130 @@ public class BackupCheckTests
         var outcome = BackupCheck.Evaluate(new BackupFacts(true, ["Desktop", "Documents"], true), Settings);
 
         Assert.Equal("OneDrive is backing up your Desktop and Documents folders. File History is backing up your files.", outcome.Values["backupHow"]);
+    }
+
+    private static readonly PcContext SameAccount = new(false, @"PC\Pat", @"PC\Pat");
+    private static readonly PcContext OtherAccount = new(false, @"PC\Admin", @"PC\Pat");
+
+    [Fact]
+    public void On_the_persons_own_account_OneDrive_counts_and_there_is_no_note()
+    {
+        var outcome = BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], true), Settings, SameAccount);
+
+        Assert.Equal(BackupCheck.AllOn, outcome.Code);
+        Assert.Equal("", outcome.Values["accountNote"]);
+    }
+
+    [Fact]
+    public void Another_accounts_OneDrive_isnt_counted_as_the_persons_backup()
+    {
+        var outcome = BackupCheck.Evaluate(new BackupFacts(false, ["Desktop", "Documents"], true), Settings, OtherAccount);
+
+        Assert.Equal(BackupCheck.NoFileBackup, outcome.Code);
+        Assert.DoesNotContain("OneDrive is backing up", outcome.Values["backupHow"]);
+        Assert.Contains(@"running as PC\Admin", outcome.Values["accountNote"]);
+        Assert.Contains(@"not for PC\Pat", outcome.Values["accountNote"]);
+        Assert.Contains("OneDrive wasn't counted", outcome.Detail);
+    }
+
+    [Fact]
+    public void File_History_still_counts_on_another_account_because_it_covers_the_PC()
+    {
+        var outcome = BackupCheck.Evaluate(new BackupFacts(true, ["Documents"], true), Settings, OtherAccount);
+
+        Assert.Equal(BackupCheck.AllOn, outcome.Code);
+        Assert.Equal("File History is backing up your files.", outcome.Values["backupHow"]);
+        Assert.StartsWith(" AM Keep Safe is running as", outcome.Values["accountNote"]);
+    }
+
+    [Fact]
+    public void The_note_reads_as_part_of_the_shown_summary()
+    {
+        var catalog = CheckCatalog.LoadEmbedded();
+        var outcome = BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], true), Settings, OtherAccount);
+
+        var summary = catalog.Render(catalog[BackupCheck.CheckId], outcome).Summary;
+
+        Assert.EndsWith(@"open OneDrive while PC\Pat is signed in.", summary);
+        Assert.Contains("you can ignore this. AM Keep Safe is running as", summary);
+    }
+
+    [Fact]
+    public async Task Asks_which_account_it_is_running_as()
+    {
+        var registry = new FakeRegistry()
+            .Set(RegistryRoot.CurrentUser, $@"{Accounts}\Personal", "UserFolder", @"C:\Users\Admin\OneDrive")
+            .Set(RegistryRoot.CurrentUser, ShellFolders, "Personal", @"C:\Users\Admin\OneDrive\Documents");
+        var definition = CheckCatalog.LoadEmbedded()[BackupCheck.CheckId];
+
+        var own = await new BackupCheck(registry, new FakePcContext(SameAccount)).RunAsync(definition, CancellationToken.None);
+        var other = await new BackupCheck(registry, new FakePcContext(OtherAccount)).RunAsync(definition, CancellationToken.None);
+
+        Assert.Equal(BackupCheck.NothingOn, other.Code);
+        Assert.NotEqual(BackupCheck.NothingOn, own.Code);
+    }
+
+    [Fact]
+    public async Task If_the_account_cant_be_told_it_is_treated_as_the_persons_own()
+    {
+        var registry = new FakeRegistry()
+            .Set(RegistryRoot.CurrentUser, $@"{Accounts}\Personal", "UserFolder", @"C:\Users\Pat\OneDrive")
+            .Set(RegistryRoot.CurrentUser, ShellFolders, "Personal", @"C:\Users\Pat\OneDrive\Documents");
+
+        var outcome = await new BackupCheck(registry, new FailingPcContext())
+            .RunAsync(CheckCatalog.LoadEmbedded()[BackupCheck.CheckId], CancellationToken.None);
+
+        Assert.Equal("", outcome.Values["accountNote"]);
+        Assert.Contains("OneDrive is backing up", outcome.Values["backupHow"]);
+    }
+
+    private sealed class FailingPcContext : IPcContextInfo
+    {
+        public Task<PcContext> GetAsync(CancellationToken cancellationToken) => throw new InvalidOperationException("PowerShell failed");
+    }
+}
+
+public class RememberedPcContextTests
+{
+    private sealed class CountingPcContext(bool failFirst = false) : IPcContextInfo
+    {
+        public int Calls { get; private set; }
+
+        public Task<PcContext> GetAsync(CancellationToken cancellationToken)
+        {
+            Calls++;
+            if (failFirst && Calls == 1)
+            {
+                throw new InvalidOperationException("PowerShell failed");
+            }
+
+            return Task.FromResult(new PcContext(false, @"PC\Admin", @"PC\Pat"));
+        }
+    }
+
+    [Fact]
+    public async Task Asks_Windows_once_and_remembers()
+    {
+        var inner = new CountingPcContext();
+        var remembered = new RememberedPcContext(inner);
+
+        var first = await remembered.GetAsync(CancellationToken.None);
+        var second = await remembered.GetAsync(CancellationToken.None);
+
+        Assert.Equal(1, inner.Calls);
+        Assert.Same(first, second);
+    }
+
+    [Fact]
+    public async Task A_failed_attempt_isnt_remembered()
+    {
+        var inner = new CountingPcContext(failFirst: true);
+        var remembered = new RememberedPcContext(inner);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => remembered.GetAsync(CancellationToken.None));
+        var context = await remembered.GetAsync(CancellationToken.None);
+
+        Assert.True(context.IsDifferentAccount);
+        Assert.Equal(2, inner.Calls);
     }
 }
