@@ -575,8 +575,10 @@ public class WindowSmokeTests
         var window = new MainWindow { DataContext = await ProMainAsync(pro: true) };
         LayOut((FrameworkElement)window.Content);
 
-        var controls = FindAll<ButtonBase>(window).Where(IsVisibleInTree).ToList();
-        Assert.Contains(controls, c => c is CheckBox);
+        // The visual tree, so the tick boxes made for each app in the list are included.
+        var proView = FindAll<ProView>(window).Single();
+        var controls = FindVisual<ButtonBase>(proView).Where(c => c.Visibility == Visibility.Visible).ToList();
+        Assert.Equal(3, controls.Count(c => c is CheckBox));
         Assert.All(controls, c => Assert.False(
             c.Content is not string text || string.IsNullOrWhiteSpace(text)
                 ? string.IsNullOrWhiteSpace(AutomationProperties.GetName(c))
