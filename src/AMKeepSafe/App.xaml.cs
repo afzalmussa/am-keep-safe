@@ -5,6 +5,7 @@ using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Configuration;
 using AMKeepSafe.Core.Fixes;
+using AMKeepSafe.Core.Licensing;
 using AMKeepSafe.Core.ScamHelp;
 using AMKeepSafe.Core.Logging;
 using AMKeepSafe.Core.Undo;
@@ -14,6 +15,7 @@ using AMKeepSafe.Views;
 using AMKeepSafe.Windows.Browsers;
 using AMKeepSafe.Windows.Checks;
 using AMKeepSafe.Windows.Fixes;
+using AMKeepSafe.Windows.Licensing;
 using AMKeepSafe.Windows.Platform;
 
 namespace AMKeepSafe;
@@ -136,10 +138,20 @@ public partial class App : Application
             links,
             safetyCheck.RefreshAsync);
 
-        var viewModel = main = new MainViewModel(_log, shell, dialogs, settings, options, safetyCheck, undo, browserCheck, scamHelp);
+        // Checking a licence sends only the key and a random label for this PC (trust rule 8).
+        var licence = new LicenceManager(
+            new LemonSqueezyLicenceService(LemonSqueezyLicenceService.CreateHttpClient(), settings.LemonSqueezy ?? new LemonSqueezySettings()),
+            new DpapiLicenceStore(AppPaths.Licence),
+            _log,
+            DeveloperMode.IsOn());
+        _log.Info($"Licence: {licence.Current.State}.");
+        dialogs.Licence = new LicenceViewModel(licence, dialogs, shell, settings);
+
+        var viewModel = main = new MainViewModel(_log, shell, dialogs, settings, options, safetyCheck, undo, browserCheck, scamHelp, licence);
 
         var window = new MainWindow { DataContext = viewModel };
         MainWindow = window;
+        window.ContentRendered += (_, _) => _ = viewModel.CheckLicenceInBackground();
         window.Show();
     }
 

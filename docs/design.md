@@ -122,8 +122,23 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **Contacts confirmed, apart from 159.** On 27 December 2026 the National Cyber Security Centre's phishing pages confirmed Report Fraud (0300 123 2040, reportfraud.police.uk, for England, Wales and Northern Ireland), Police Scotland on 101, 7726 for scam texts and report@phishing.gov.uk for scam emails. Those contacts are marked `"checked": true`. The 159 bank line is from the phase notes: Stop Scams UK's site turns away automated requests, so it stays `"checked": false` until someone confirms it in a browser.
 
+## Phase 6: licensing
+
+**Copied from AM Speed Up and renamed**, as agreed before phase 1: `LicenceManager`, `LemonSqueezyLicenceService`, `LicenceText` and `DeveloperMode` in Core, `DpapiLicenceStore` in the Windows project, and the licence window. The tests came across too. The rules are the same as Speed Up's: a key is activated once per PC (Lemon Squeezy counts each activation as a PC, and the 3-PC limit is set on the product), then only validated. It's checked online when the app opens if 7 days have passed, without holding up the window. No answer never counts against the customer: Pro keeps working for 30 days from the last good check, then pauses until a check succeeds. Only a clear answer from Lemon Squeezy (expired, switched off, not found) ends Pro straight away. "Remove this PC" gives the activation back, and refuses to forget the key while offline, so a PC space is never lost.
+
+**Only AM Keep Safe keys count.** Every answer is checked against the store, product and variant in `appsettings.json`. A genuine key for another product, AM Speed Up included, is refused, and its activation is given straight back. The store id (506037) is AM Software's, shared by both apps. A test fails if Speed Up's product or variant id, or its checkout link, ever ends up in Keep Safe's settings.
+
+**Waiting on the product.** The product id, variant id and checkout link are left empty until the AM Keep Safe product exists in Lemon Squeezy. Until then every key is refused with "That's a licence key for a different product" and "Get Pro" stays hidden.
+
+**Privacy, trust rule 8.** Checking a licence sends only the key and a random label such as "AM Keep Safe PC 1A2B3C4D". Keys are never written to the log in full, only the first and last four characters. The saved licence is encrypted with Windows' data protection for this PC.
+
+**Developer mode.** A Debug build with `AMKEEPSAFE_DEV_PRO=1` set acts as Pro without a key, for testing phase 7. Release builds don't contain the switch.
+
+**The Pro tab** now says where the licence stands and has "Your licence" and "Get AM Keep Safe Pro" buttons. The Pro features themselves come in phase 7.
+
 ## Open questions
 
+- **Lemon Squeezy product id, variant id and checkout link** for AM Keep Safe go in `src/AMKeepSafe.Core/Configuration/appsettings.json` once the product exists (see phase 6).
 - **OneDrive folders for the wrong person.** The Browser check now says when it's checking a different account (see phase 4). The Safety check's OneDrive backup result doesn't yet, so on a PC where a standard user approves the prompt with another account it reads the administrator's OneDrive. Decide in a later phase whether to add the same note there.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
 - **Known-bad add-on ids** need confirming against their sources (see phase 4).

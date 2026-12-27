@@ -93,6 +93,10 @@ internal sealed class FakeDialogs : IDialogService
 
     public void ShowUndo(UndoViewModel undo) => UndoShown.Add(undo);
 
+    public int LicenceShown { get; private set; }
+
+    public void ShowLicence() => LicenceShown++;
+
     public List<ReportViewModel> Reports { get; } = [];
 
     public void ShowReport(ReportViewModel report) => Reports.Add(report);

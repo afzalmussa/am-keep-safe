@@ -16,6 +16,9 @@ public interface IDialogService
 
     void ShowUndo(UndoViewModel undo);
 
+    /// <summary>The licence window: enter a key, check it, remove this PC.</summary>
+    void ShowLicence();
+
     /// <summary>Shows the whole report to AM Software, with the person's choices for sending it.</summary>
     void ShowReport(ReportViewModel report);
 

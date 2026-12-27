@@ -90,8 +90,15 @@
                             <TextBlock Text="AM Keep Safe Pro" Style="{StaticResource HeadingText}" />
                             <TextBlock Style="{StaticResource BodyText}" Margin="0,12,0,0"
                                        Text="Pro adds a weekly check, a history of your results, one button to apply every recommended fix, app updates and a printable report. Every safety feature stays free." />
+                            <TextBlock Style="{StaticResource BodyText}" FontWeight="SemiBold" Margin="0,16,0,0"
+                                       Text="{Binding LicenceDescription}" AutomationProperties.LiveSetting="Polite" />
+                            <WrapPanel Margin="0,16,0,0">
+                                <Button Content="Get AM Keep Safe Pro" Style="{StaticResource PrimaryButton}" Command="{Binding GetProCommand}" Margin="0,0,10,8"
+                                        Visibility="{Binding CanGetPro, Converter={StaticResource BoolToVisibility}}" />
+                                <Button Content="Your licence" Style="{StaticResource SecondaryButton}" Command="{Binding EnterLicenceKeyCommand}" Margin="0,0,10,8" />
+                            </WrapPanel>
                             <TextBlock Style="{StaticResource MutedText}" Margin="0,12,0,0"
-                                       Text="This part of the app is still being built." />
+                                       Text="Buy once, use on up to 3 PCs, and it never expires. The Pro features arrive in the next update." />
                         </StackPanel>
                     </Border>
                 </ScrollViewer>
