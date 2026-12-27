@@ -507,12 +507,15 @@
         },
         "found": {
           "status": "info",
-          "summary": "We found these apps, which let someone else see and control this computer. They have honest uses, such as family or a computer shop helping you. If you didn't install one, or a stranger asked you to, go to Scam help.",
+          "summary": "We found these apps, which let someone else see and control this computer. They have honest uses, such as family or a computer shop helping you. If you didn't install one, or a stranger asked you to, Scam help can remove it.",
           "howToFix": [
             "If a stranger is connected right now, disconnect from the internet first: unplug the cable or switch off Wi-Fi.",
             "If you don't use an app, you can uninstall it from Installed apps."
           ],
-          "actions": [ { "label": "Open installed apps", "settingsPage": "installedApps" } ]
+          "actions": [
+            { "label": "Open Scam help", "appTab": "scamHelp" },
+            { "label": "Open installed apps", "settingsPage": "installedApps" }
+          ]
         }
       }
     },

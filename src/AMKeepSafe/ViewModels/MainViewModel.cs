@@ -23,8 +23,10 @@ public sealed partial class MainViewModel : ObservableObject
         AppOptions options,
         SafetyCheckViewModel? safetyCheck = null,
         UndoViewModel? undo = null,
-        BrowserCheckViewModel? browserCheck = null)
+        BrowserCheckViewModel? browserCheck = null,
+        ScamHelpViewModel? scamHelp = null)
     {
+        ScamHelp = scamHelp;
         SafetyCheck = safetyCheck;
         Undo = undo;
         BrowserCheck = browserCheck;
@@ -43,6 +45,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The Browser check tab.</summary>
     public BrowserCheckViewModel? BrowserCheck { get; }
+
+    /// <summary>The Scam help tab.</summary>
+    public ScamHelpViewModel? ScamHelp { get; }
 
     /// <summary>Which tab is showing, in the order of <see cref="AppTab"/>.</summary>
     [ObservableProperty]

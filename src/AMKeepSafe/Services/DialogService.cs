@@ -21,6 +21,12 @@ public sealed class DialogService : IDialogService
         window.ShowDialog();
     }
 
+    public void ShowReport(ReportViewModel report)
+    {
+        var window = new ReportWindow { DataContext = report, Owner = ActiveWindow() };
+        window.ShowDialog();
+    }
+
     public bool Confirm(string heading, string body, string yesText, string noText) =>
         // The main (default) button is the safe "no", so pressing Enter never does the risky thing.
         ChoiceWindow.Show(ActiveWindow(), new Choice(heading, body, PrimaryText: noText, SecondaryText: yesText)) == ChoiceResult.Secondary;

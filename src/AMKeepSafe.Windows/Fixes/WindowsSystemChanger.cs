@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Fixes;
 using AMKeepSafe.Core.Platform;
+using AMKeepSafe.Core.ScamHelp;
 using Microsoft.Win32;
 
 namespace AMKeepSafe.Windows.Fixes;
@@ -69,6 +71,9 @@ public sealed class WindowsSystemChanger(IPowerShellRunner powerShell, IRegistry
 
             case ChangeKind.File:
                 return File.Exists(change.Target) ? SettingChange.Present : SettingChange.Absent;
+
+            case ChangeKind.Uninstall:
+                return IsListed(change) ? SettingChange.Installed : SettingChange.Removed;
 
             case ChangeKind.SystemRestore:
                 return BackupCheck.Read(registry).SystemRestoreOn switch
@@ -153,6 +158,10 @@ public sealed class WindowsSystemChanger(IPowerShellRunner powerShell, IRegistry
                 File.Copy(RequireBackup(change), change.Target, overwrite: false);
                 break;
 
+            case ChangeKind.Uninstall when change.To == SettingChange.Removed:
+                await UninstallAsync(change, cancellationToken).ConfigureAwait(false);
+                break;
+
             case ChangeKind.Task when change.Target == QuickScanFix.TaskName:
                 await RunAsync("Start-MpScan -ScanType QuickScan -ErrorAction Stop", "Running a Microsoft Defender quick scan", TimeSpan.FromMinutes(60), cancellationToken).ConfigureAwait(false);
                 break;
@@ -194,6 +203,62 @@ public sealed class WindowsSystemChanger(IPowerShellRunner powerShell, IRegistry
                 throw new NotSupportedException($"Only keys and files are copied before removal, not: {change.TechnicalDetail}");
         }
     }
+
+    /// <summary>
+    /// Runs the app's own uninstaller, read again from Windows' list of installed apps and checked
+    /// to be exactly what the preview showed. The uninstaller's own windows appear, so the person
+    /// can see what's happening. Many uninstallers hand over to a copy of themselves and close
+    /// straight away, so after it closes this waits a while for the app's entry to disappear.
+    /// </summary>
+    private async Task UninstallAsync(SettingChange change, CancellationToken cancellationToken)
+    {
+        var command = UninstallCommand.Parse(registry.GetString(RegistryRoot.LocalMachine, change.RegistryKey!, "UninstallString"), TrustedFolders)
+            ?? throw new InvalidOperationException($"{change.Target} doesn't have an uninstaller AM Keep Safe will run.");
+        if (change.Contents.Count != 1 || change.Contents[0] != command.ToString())
+        {
+            throw new InvalidOperationException($"The uninstaller for {change.Target} has changed since the preview, so it wasn't run.");
+        }
+
+        if (!File.Exists(command.FileName))
+        {
+            throw new FileNotFoundException($"The uninstaller for {change.Target} isn't where Windows says it is.", command.FileName);
+        }
+
+        using var process = Process.Start(new ProcessStartInfo(command.FileName, command.Arguments) { UseShellExecute = false })
+            ?? throw new InvalidOperationException($"The uninstaller for {change.Target} didn't start.");
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+        {
+            timeout.CancelAfter(TimeSpan.FromMinutes(30));
+            try
+            {
+                await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Left open, not closed by force: it may be waiting for the person.
+                throw new TimeoutException($"The uninstaller for {change.Target} was still open after 30 minutes.");
+            }
+        }
+
+        var until = _time.GetUtcNow() + TimeSpan.FromMinutes(3);
+        while (IsListed(change) && _time.GetUtcNow() < until)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static bool IsListed(SettingChange change)
+    {
+        using var baseKey = OpenBase(RegistryRoot.LocalMachine);
+        using var key = baseKey.OpenSubKey(change.RegistryKey!, writable: false);
+        return key is not null;
+    }
+
+    /// <summary>Where an uninstaller may run from: Program Files, and Windows' own folder for Windows Installer.</summary>
+    public static TrustedFolders TrustedFolders => new(
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+        Environment.GetFolderPath(Environment.SpecialFolder.System));
 
     private static string RequireBackup(SettingChange change) =>
         change.BackupFile is { } file && File.Exists(file) ? file : throw new FileNotFoundException("The copy kept before removal is missing, so it can't be put back.", change.BackupFile);

@@ -16,6 +16,9 @@ public interface IDialogService
 
     void ShowUndo(UndoViewModel undo);
 
+    /// <summary>Shows the whole report to AM Software, with the person's choices for sending it.</summary>
+    void ShowReport(ReportViewModel report);
+
     /// <summary>A yes/no question. "No" is the default button, so pressing Enter is the safe choice.</summary>
     bool Confirm(string heading, string body, string yesText, string noText);
 }

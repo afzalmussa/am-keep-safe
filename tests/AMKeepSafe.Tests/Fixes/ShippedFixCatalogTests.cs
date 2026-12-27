@@ -2,6 +2,8 @@ using System.Text.RegularExpressions;
 using AMKeepSafe.Core.Browsers;
 using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Fixes;
+using AMKeepSafe.Core.ScamHelp;
+using AMKeepSafe.Tests.ScamHelp;
 using AMKeepSafe.Tests.Support;
 
 namespace AMKeepSafe.Tests.Fixes;
@@ -12,7 +14,12 @@ public partial class ShippedFixCatalogTests
     private static readonly FixCatalog Catalog = FixCatalog.LoadEmbedded();
     private static readonly CheckCatalog Checks = CheckCatalog.LoadEmbedded();
     private static readonly BrowserPolicyReader Policies = new(new FakeRegistry(), new BrowserLocations("", "", []));
-    private static readonly IReadOnlyList<IFix> Fixes = FixSet.Create(new FakeChanger(), "C:", Policies);
+    // Removing a remote control app is made for one app at a time on the Scam help tab, so it isn't in the fix set.
+    private static readonly IReadOnlyList<IFix> Fixes =
+    [
+        .. FixSet.Create(new FakeChanger(), "C:", Policies),
+        new RemoveRemoteToolFix(ScamHelpSamples.RemovableAnyDesk),
+    ];
 
     /// <summary>The wording a fix's result comes from: checks.json, or browser-check.json for the browser fixes ("chrome-managed").</summary>
     private static OutcomeDefinition OutcomeFor(string checkId, string code) =>
@@ -61,7 +68,9 @@ public partial class ShippedFixCatalogTests
     [MemberData(nameof(FixIds))]
     public void Fixes_are_offered_for_things_that_need_doing_apart_from_the_free_quick_scan(string id)
     {
-        if (id == QuickScanFix.FixId)
+        // The quick scan is offered on a good result too. Removing a remote control app is offered on
+        // an information result, from the Scam help tab, where the person has come looking for it.
+        if (id is QuickScanFix.FixId or RemoveRemoteToolFix.FixId)
         {
             return;
         }

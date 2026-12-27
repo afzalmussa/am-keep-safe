@@ -75,6 +75,18 @@ The words, the list of well-known search engines and the list of harmful add-ons
 
 <!-- Screenshot: the Browser check tab with a changed search engine and the "Managed by your organisation" result. -->
 
+## Scam help
+
+The **Scam help** tab is for when something has already happened. You choose what it was, for example "A pop-up says my computer has a virus" or "I let someone connect to my computer", and it shows calm steps in order, with who to contact and their phone numbers. It never tells you to hurry, and it never asks for a password.
+
+**Remote control apps on this PC** lists apps such as AnyDesk and TeamViewer that let someone control the computer from somewhere else. If one is installed for everyone on the PC, **Remove** runs that app's own uninstaller, after a preview that says it can't be undone. The list is checked again afterwards, so you can see it has gone. Apps it won't remove itself (installed for one Windows account only, or with an uninstaller outside Program Files) have a button to Installed apps in Windows Settings instead.
+
+**Send to AM Software** lets you describe what happened and see the whole report before it goes anywhere. You choose to open it in your email, copy it or save it as a file. AM Keep Safe never sends it by itself. You can leave out the check results, and anything that looks like a card number is removed.
+
+The words, phone numbers and websites are in [`data/scam-help.json`](data/scam-help.json).
+
+<!-- Screenshot: the Scam help tab with "I let someone connect to my computer" chosen. -->
+
 ## Free and Pro
 
 | | Free | Pro |
@@ -107,6 +119,7 @@ To undo a change, click **Undo changes** at the bottom of the window. You'll see
 - Browser settings removed by **Remove these settings** have an **Undo** button too. AM Keep Safe kept a copy before removing them, in `%ProgramData%\AMSoftware\KeepSafe\backups`, and puts them back from that copy.
 - Changes that switched a protection on, such as the firewall or Microsoft Defender's real-time protection, are never switched off again by AM Keep Safe. If you really need to change one back, **Open Windows Settings** takes you to the right page to do it yourself.
 - Running a scan or updating virus information doesn't change any settings, so there's nothing to undo.
+- Removing a remote control app on the Scam help tab can't be undone, and the preview says so. If you need the app again, you can install it again from its own website.
 
 To see what a fix would do without changing anything, start the app with `--dry-run`. A yellow banner shows that test mode is on, and everything it would have done is written in the log.
 

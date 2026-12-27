@@ -6,7 +6,7 @@ namespace AMKeepSafe.Core.Checks;
 /// Runs every check, a few at a time. A check that fails or takes too long shows as "couldn't
 /// check" rather than stopping the others, and every result goes in the log (trust rule 9).
 /// </summary>
-public sealed class SafetyCheckRunner(IReadOnlyList<ISafetyCheck> checks, CheckCatalog catalog, IAppLog log, TimeSpan? perCheckTimeout = null)
+public sealed class SafetyCheckRunner(IReadOnlyList<ISafetyCheck> checks, CheckCatalog catalog, IAppLog log, TimeSpan? perCheckTimeout = null, TimeProvider? time = null)
 {
     private const int RunAtOnce = 4;
 
@@ -14,6 +14,12 @@ public sealed class SafetyCheckRunner(IReadOnlyList<ISafetyCheck> checks, CheckC
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(3);
 
     private readonly TimeSpan _timeout = perCheckTimeout ?? DefaultTimeout;
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+
+    /// <summary>The results of the last full check, kept up to date when one check runs again. For the report to AM Software.</summary>
+    public SafetyCheckSnapshot? LastRun { get; private set; }
+
+    public CheckCatalog Catalog => catalog;
 
     /// <param name="progress">Told how many checks have finished, out of how many.</param>
     public async Task<IReadOnlyList<CheckResult>> RunAsync(IProgress<(int Done, int Total)>? progress = null, CancellationToken cancellationToken = default)
@@ -44,6 +50,7 @@ public sealed class SafetyCheckRunner(IReadOnlyList<ISafetyCheck> checks, CheckC
 
         var results = await Task.WhenAll(tasks).ConfigureAwait(false);
         log.Info($"Safety check finished. {Describe(results)}");
+        LastRun = new SafetyCheckSnapshot(_time.GetUtcNow(), results);
         return results;
     }
 
@@ -58,7 +65,13 @@ public sealed class SafetyCheckRunner(IReadOnlyList<ISafetyCheck> checks, CheckC
         }
 
         log.Info($"Checking '{checkId}' again.");
-        return await RunOneAsync(check, definition, cancellationToken).ConfigureAwait(false);
+        var result = await RunOneAsync(check, definition, cancellationToken).ConfigureAwait(false);
+        if (LastRun is { } last)
+        {
+            LastRun = last with { Results = last.Results.Select(r => r.CheckId == checkId ? result : r).ToList() };
+        }
+
+        return result;
     }
 
     private async Task<CheckResult> RunOneAsync(ISafetyCheck check, CheckDefinition definition, CancellationToken cancellationToken)
@@ -110,3 +123,6 @@ public sealed class SafetyCheckRunner(IReadOnlyList<ISafetyCheck> checks, CheckC
     private static string Describe(IReadOnlyList<CheckResult> results) =>
         string.Join(", ", results.GroupBy(r => r.Status).OrderBy(g => g.Key).Select(g => $"{g.Key}: {g.Count()}"));
 }
+
+/// <summary>The results of a Safety check and when it finished.</summary>
+public sealed record SafetyCheckSnapshot(DateTimeOffset When, IReadOnlyList<CheckResult> Results);

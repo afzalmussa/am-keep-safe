@@ -101,6 +101,9 @@ public sealed record FixCommonText
 
     public required string UndoNotNeeded { get; init; }
 
+    /// <summary>Shown in the preview for something that can't be reversed, such as removing an app.</summary>
+    public required string CantUndo { get; init; }
+
     public required string RestartNeeded { get; init; }
 
     public required string NothingToDo { get; init; }

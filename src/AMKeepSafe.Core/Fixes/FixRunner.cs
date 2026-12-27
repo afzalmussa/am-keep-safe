@@ -93,7 +93,8 @@ public sealed class FixRunner(ISystemChanger changer, IUndoJournal journal, IApp
         }
 
         UndoEntry? entry = null;
-        if (record && change.Undo != UndoSupport.NotNeeded)
+        // Only changes that can be put back go on the undo list. The rest are in the log.
+        if (record && change.Undo is UndoSupport.InApp or UndoSupport.ViaSettings)
         {
             entry = new UndoEntry
             {

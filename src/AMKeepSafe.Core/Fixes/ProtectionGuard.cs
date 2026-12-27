@@ -46,8 +46,27 @@ public static class ProtectionGuard
     {
         ChangeKind.RegistryKey => RemovableKeys.Contains(change.RegistryKey, StringComparer.OrdinalIgnoreCase),
         ChangeKind.File => IsFirefoxPolicyFile(change.Target),
+        ChangeKind.Uninstall => IsAppRemoval(change),
         _ => true,
     };
+
+    /// <summary>The keys where Windows lists apps installed for everyone on the PC.</summary>
+    public static readonly string[] UninstallKeys =
+    [
+        @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\",
+        @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\",
+    ];
+
+    // Removing goes one way only: there is no "install it again", and only apps listed for everyone
+    // on the PC qualify, because their uninstaller can only have been put there by an administrator.
+    private static bool IsAppRemoval(SettingChange change) =>
+        change.Root == RegistryRoot.LocalMachine
+        && string.Equals(change.To, SettingChange.Removed, StringComparison.Ordinal)
+        && change.RegistryKey is { } key
+        && !key.Contains("..", StringComparison.Ordinal)
+        && UninstallKeys.Any(prefix => key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                                       && key.Length > prefix.Length
+                                       && !key[prefix.Length..].Contains('\\'));
 
     private static bool IsFirefoxPolicyFile(string path)
     {

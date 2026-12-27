@@ -384,6 +384,75 @@ public class WindowSmokeTests
         Assert.DoesNotContain(words, w => System.Text.RegularExpressions.Regex.IsMatch(w, @"\bPro\b|licence|upgrade", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
     });
 
+    private static async Task<(ScamHelpSamples Samples, ScamHelpViewModel Vm)> ScamHelpWithToolsAsync()
+    {
+        var samples = new ScamHelpSamples(running: "TeamViewer.exe")
+            .Installed(AMKeepSafe.Core.Platform.RegistryRoot.LocalMachine, "AnyDesk", "AnyDesk", @"""C:\Program Files (x86)\AnyDesk\AnyDesk.exe"" --uninstall")
+            .Installed(AMKeepSafe.Core.Platform.RegistryRoot.CurrentUser, "RustDesk", "RustDesk", @"C:\Users\Pat\AppData\Local\rustdesk\uninstall.exe");
+        var vm = samples.ViewModel();
+        vm.SelectCommand.Execute(vm.Situations.Single(s => s.Situation.Id == "remote"));
+        await vm.CheckToolsCommand.ExecuteAsync(null);
+        return (samples, vm);
+    }
+
+    [Theory]
+    [InlineData("scam-help", 1040, 3600)]
+    [InlineData("scam-help-small-laptop-150-percent", 853, 4200)]
+    public Task Scam_help_tab_renders(string name, double width, double height) => WpfHost.RunAsync(async () =>
+    {
+        var (_, scamHelp) = await ScamHelpWithToolsAsync();
+        var main = SampleChecks.MainWindowModel(SampleChecks.ViewModel(SampleChecks.Mixed()), scamHelp: scamHelp);
+        main.GoToTab(AppTab.ScamHelp);
+        var window = new MainWindow { DataContext = main };
+
+        Assert.True(Screenshots.HasContent(Screenshots.Render(window, name, width, height)));
+        window.Close();
+    });
+
+    // Trust rules 2 and 10: Scam help is free. Its only offer is AM Software's own help, by choice.
+    [Fact]
+    public Task Scam_help_tab_shows_the_chosen_steps_and_never_mentions_Pro() => WpfHost.RunAsync(async () =>
+    {
+        var (_, scamHelp) = await ScamHelpWithToolsAsync();
+        var view = new ScamHelpView { DataContext = scamHelp, Width = 1040 };
+        view.Measure(new Size(1040, 9000));
+        view.Arrange(new Rect(0, 0, 1040, 9000));
+        view.UpdateLayout();
+
+        var words = AllText(view).ToList();
+        var labels = FindVisual<Button>(view).Where(IsVisibleInTree).Select(b => b.Content as string).ToList();
+        Assert.Contains(words, w => w.StartsWith("Disconnect from the internet", StringComparison.Ordinal));
+        Assert.Contains("Remove AnyDesk", labels);
+        Assert.Contains("Open Installed apps", labels);
+        Assert.Contains("See the report", labels);
+        Assert.Contains("Contact AM Software", labels);
+        Assert.Equal(6, FindVisual<RadioButton>(view).Count());
+        Assert.All(labels, l => Assert.False(string.IsNullOrWhiteSpace(l), "A Scam help button has no text"));
+        Assert.DoesNotContain(words, w => System.Text.RegularExpressions.Regex.IsMatch(w, @"\bPro\b|licence|upgrade", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+    });
+
+    [Fact]
+    public void Report_window_shows_the_whole_report_read_only_with_three_ways_to_send_it()
+    {
+        WpfHost.Run(() =>
+        {
+            var samples = new ScamHelpSamples();
+            var report = new ReportViewModel("Report from AM Keep Safe\nLine two", ScamHelpSamples.Text.Report, "contact@amsoftware.uk", samples.Output, samples.Log, TimeProvider.System);
+            var window = new ReportWindow { DataContext = report };
+            LayOut((FrameworkElement)window.Content);
+
+            var box = Assert.Single(FindAll<TextBox>(window));
+            Assert.True(box.IsReadOnly);
+            Assert.Equal("Report from AM Keep Safe\nLine two", box.Text);
+            var labels = FindAll<Button>(window).Select(b => b.Content as string).ToList();
+            Assert.Equal(["Close", "Open it in my email", "Copy it", "Save it as a file"], labels);
+            Assert.True(FindAll<Button>(window).First().IsCancel);
+            Assert.Empty(samples.Output.EmailLinks);
+            Screenshots.Render(window, "report-window", 760, 640);
+            window.Close();
+        });
+    }
+
     [Fact]
     public void Choice_window_has_No_as_the_safe_default()
     {
