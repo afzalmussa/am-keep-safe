@@ -160,7 +160,7 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **Accessibility.** The heading styles now mark headings for screen readers (`AutomationProperties.HeadingLevel`), so Narrator users can jump between them. New window tests check every heading is marked and every button and tick box on the Pro tab has a name. The history rows on the Pro tab are no longer separate Tab stops, since they don't do anything. High contrast themes are on the hand-test checklist rather than built in: the app uses its own colours, which pass the contrast tests, but Windows' contrast themes don't change them yet.
 
-**Releases.** Unchanged workflow: a `v*` tag tests, builds, checksums and publishes `AMKeepSafe.exe`. The "Still being built" note in the README is removed as part of the first release, along with adding the screenshots, so the README never points at a download that doesn't exist.
+**Releases.** Unchanged workflow: a `v*` tag tests, builds, checksums and publishes `AMKeepSafe.exe`. The README's screenshots are in `assets/screenshots`, cropped from the CI screenshots artifact.
 
 ## Open questions
 

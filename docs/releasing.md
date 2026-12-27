@@ -8,7 +8,7 @@ How to publish a new version. The release workflow does the building, so a relea
 2. Download **AMKeepSafe-exe** from that run and work through [TESTING.md](../TESTING.md) on a virtual machine: test mode first, then for real. For a small fix, the sections it touches are enough. For the first release, do all of it, including "Still to confirm on a real PC".
 3. Check the shipped settings in `src/AMKeepSafe.Core/Configuration/appsettings.json`: the Polar organisation id, the AM Keep Safe Pro benefit id and the Polar checkout link. `sandbox` must be `false`. The tests check all of this too.
 4. In Polar, check the AM Keep Safe Pro benefit has **Limit Activations** on and set to 3.
-5. For the first release only: remove the "Still being built" note at the top of `README.md`, and add the screenshots the README has placeholders for. They're in the **screenshots** artifact of the same Actions run.
+5. If the screens have changed a lot, update the README's pictures in `assets/screenshots`. They're cropped from the **screenshots** artifact of the same Actions run.
 
 ## Choosing the version number
 
