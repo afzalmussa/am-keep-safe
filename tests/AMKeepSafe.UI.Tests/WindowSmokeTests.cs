@@ -1,7 +1,10 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
+using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Configuration;
+using AMKeepSafe.Core.Fixes;
 using AMKeepSafe.ViewModels;
 using AMKeepSafe.Views;
 
@@ -13,9 +16,9 @@ namespace AMKeepSafe.UI.Tests;
 /// </summary>
 public class WindowSmokeTests
 {
+    // Built the way the app builds it, so every binding has something to bind to.
     private static MainViewModel CreateViewModel(bool dryRun = false) =>
-        new(new FakeLog(), new FakeShell(), new FakeDialogs(), AppSettings.LoadEmbedded(),
-            dryRun ? AppOptions.Parse(["--dry-run"]) : AppOptions.Default);
+        SampleChecks.MainWindowModel(SampleChecks.ViewModel(SampleChecks.Mixed()), dryRun);
 
     private static MainWindow CreateMainWindow(bool dryRun = false)
     {
@@ -109,6 +112,7 @@ public class WindowSmokeTests
             Assert.Contains("amsoftware.uk", buttons);
             Assert.Contains("Get help", buttons);
             Assert.Contains("View log", buttons);
+            Assert.Contains("Undo changes", buttons);
             Assert.Contains("Check for updates", buttons);
             Assert.Contains("Report a problem", buttons);
             window.Close();
@@ -181,6 +185,224 @@ public class WindowSmokeTests
     }
 
     [Fact]
+    public void Safety_check_tab_shows_the_Check_my_PC_button_before_checking()
+    {
+        WpfHost.Run(() =>
+        {
+            var window = new MainWindow { DataContext = SampleChecks.MainWindowModel(SampleChecks.ViewModel(SampleChecks.Mixed())) };
+            LayOut((FrameworkElement)window.Content);
+
+            var view = FindAll<SafetyCheckView>(window).Single();
+            LayOut(view);
+            Assert.Contains(FindVisual<Button>(view), b => (b.Content as string) == "Check my PC");
+            window.Close();
+        });
+    }
+
+    [Theory]
+    [InlineData("safety-check-results", 1040, 1900)]
+    [InlineData("safety-check-results-small-laptop-150-percent", 853, 2600)]
+    public Task Safety_check_results_render_with_every_colour(string name, double width, double height) => WpfHost.RunAsync(async () =>
+    {
+        var safetyCheck = SampleChecks.ViewModel(SampleChecks.Mixed());
+        await safetyCheck.CheckCommand.ExecuteAsync(null);
+        safetyCheck.Results.First(r => r.HasSteps).ToggleStepsCommand.Execute(null);
+        var window = new MainWindow { DataContext = SampleChecks.MainWindowModel(safetyCheck) };
+
+        Assert.True(Screenshots.HasContent(Screenshots.Render(window, name, width, height)));
+        window.Close();
+    });
+
+    // Trust rule 2: no Pro prompt anywhere on the Safety check tab, even when results are red or amber.
+    [Fact]
+    public Task Safety_check_tab_never_mentions_Pro_even_with_red_and_amber_results() => WpfHost.RunAsync(async () =>
+    {
+        var safetyCheck = SampleChecks.ViewModel(SampleChecks.Mixed());
+        await safetyCheck.CheckCommand.ExecuteAsync(null);
+        foreach (var result in safetyCheck.Results.Where(r => r.HasSteps))
+        {
+            result.ToggleStepsCommand.Execute(null);
+        }
+
+        var view = new SafetyCheckView { DataContext = safetyCheck, Width = 1040 };
+        view.Measure(new Size(1040, 6000));
+        view.Arrange(new Rect(0, 0, 1040, 6000));
+        view.UpdateLayout();
+
+        Assert.Contains(safetyCheck.Results, r => r.Status.NeedsAction());
+        var words = AllText(view).ToList();
+        Assert.Contains(words, w => w.Contains("firewall", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(words, w => System.Text.RegularExpressions.Regex.IsMatch(w, @"\bPro\b|licence|upgrade", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+    });
+
+    [Fact]
+    public Task Every_result_button_has_a_name_a_screen_reader_can_read() => WpfHost.RunAsync(async () =>
+    {
+        var safetyCheck = SampleChecks.ViewModel(SampleChecks.Mixed());
+        await safetyCheck.CheckCommand.ExecuteAsync(null);
+        var view = new SafetyCheckView { DataContext = safetyCheck };
+        view.Measure(new Size(1040, 6000));
+        view.Arrange(new Rect(0, 0, 1040, 6000));
+        view.UpdateLayout();
+
+        var buttons = FindVisual<Button>(view).ToList();
+        Assert.True(buttons.Count > 5);
+        Assert.All(buttons, b => Assert.False(string.IsNullOrWhiteSpace(b.Content as string), "A result button has no text"));
+    });
+
+    private static FixPreview SamplePreview(bool dryRun)
+    {
+        var catalog = AMKeepSafe.Core.Fixes.FixCatalog.LoadEmbedded();
+        var change = new SettingChange
+        {
+            Key = "smb1Off", Kind = ChangeKind.WindowsFeature, Target = "SMB1Protocol", From = "Enabled", To = "Disabled",
+            NeedsRestart = true, Undo = UndoSupport.InApp, Description = "Switch off SMB1, the old way of sharing files",
+        };
+        return FixPreview.ForFix(catalog.Common, catalog["smb1-off"], [change], dryRun);
+    }
+
+    [Theory]
+    [InlineData(false, "preview")]
+    [InlineData(true, "preview-test-mode")]
+    public void Preview_window_shows_exactly_what_will_change_with_Cancel_as_the_default(bool dryRun, string name)
+    {
+        WpfHost.Run(() =>
+        {
+            var window = new PreviewWindow(SamplePreview(dryRun));
+            LayOut((FrameworkElement)window.Content);
+
+            var buttons = FindAll<Button>(window).ToList();
+            var cancel = buttons.Single(b => (b.Content as string) == "Cancel");
+            Assert.True(cancel.IsDefault);
+            Assert.True(cancel.IsCancel);
+            Assert.Contains(buttons, b => (b.Content as string) == (dryRun ? "Show what would happen" : "Make the change"));
+            Assert.True(Screenshots.HasContent(Screenshots.Render(window, name, 640)));
+            window.Close();
+        });
+    }
+
+    [Fact]
+    public Task Undo_window_renders_with_both_kinds_of_entry() => WpfHost.RunAsync(async () =>
+    {
+        var flow = new FixFlow();
+        var safetyCheck = flow.SafetyCheck();
+        await safetyCheck.CheckCommand.ExecuteAsync(null);
+        foreach (var result in safetyCheck.Results.Where(r => r.Status.NeedsAction()).ToList())
+        {
+            await result.Fixes[0].RunCommand.ExecuteAsync(null);
+        }
+
+        flow.Undo.Refresh();
+        Assert.Equal(2, flow.Undo.Entries.Count);
+        var window = new UndoWindow { DataContext = flow.Undo };
+
+        Assert.True(Screenshots.HasContent(Screenshots.Render(window, "undo-changes", 720, 560)));
+        window.Close();
+    });
+
+    [Fact]
+    public Task Result_with_a_fix_renders_its_Fix_this_button() => WpfHost.RunAsync(async () =>
+    {
+        var flow = new FixFlow();
+        var safetyCheck = flow.SafetyCheck();
+        await safetyCheck.CheckCommand.ExecuteAsync(null);
+        var view = new SafetyCheckView { DataContext = safetyCheck };
+        view.Measure(new Size(1040, 4000));
+        view.Arrange(new Rect(0, 0, 1040, 4000));
+        view.UpdateLayout();
+
+        var labels = FindVisual<Button>(view).Select(b => b.Content as string).ToList();
+        Assert.Contains("Fix this", labels);
+        Assert.Contains("Run a quick scan with Microsoft Defender", labels);
+    });
+
+    private static async Task<(BrowserSamples Samples, BrowserCheckViewModel Vm)> CheckedBrowsersAsync()
+    {
+        var samples = new BrowserSamples("""
+            { "default_search_provider_data": { "template_url_data": { "short_name": "Super Search", "url": "https://supersearch.example/?q={searchTerms}" } },
+              "profile": { "content_settings": { "exceptions": { "notifications": { "https://virus-alert.example:443,*": { "setting": 1 } } } } } }
+            """);
+        samples.Registry.Set(AMKeepSafe.Core.Platform.RegistryRoot.LocalMachine, BrowserSamples.ChromePolicies, "HomepageLocation", "https://hijack.example");
+        var vm = samples.ViewModel();
+        await vm.CheckCommand.ExecuteAsync(null);
+        return (samples, vm);
+    }
+
+    [Fact]
+    public Task Main_window_with_the_browser_check_still_has_four_tabs_and_shows_it() => WpfHost.RunAsync(async () =>
+    {
+        var (samples, browsers) = await CheckedBrowsersAsync();
+        using var _ = samples;
+        var main = SampleChecks.MainWindowModel(SampleChecks.ViewModel(SampleChecks.Mixed()), browserCheck: browsers);
+        var window = new MainWindow { DataContext = main };
+        LayOut((FrameworkElement)window.Content);
+
+        Assert.Equal(4, FindAll<TabItem>(window).Count());
+        main.GoToTab(AppTab.BrowserCheck);
+        LayOut((FrameworkElement)window.Content);
+        Assert.Equal("Browser check", FindAll<TabControl>(window).Single().SelectedItem is TabItem t ? t.Header : null);
+        Assert.Single(FindAll<BrowserCheckView>(window));
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("browser-check-results", 1040, 2400)]
+    [InlineData("browser-check-results-small-laptop-150-percent", 853, 3000)]
+    public Task Browser_check_results_render(string name, double width, double height) => WpfHost.RunAsync(async () =>
+    {
+        var (samples, browsers) = await CheckedBrowsersAsync();
+        using var _ = samples;
+        var main = SampleChecks.MainWindowModel(SampleChecks.ViewModel(SampleChecks.Mixed()), browserCheck: browsers);
+        main.GoToTab(AppTab.BrowserCheck);
+        var window = new MainWindow { DataContext = main };
+
+        Assert.True(Screenshots.HasContent(Screenshots.Render(window, name, width, height)));
+        window.Close();
+    });
+
+    // Trust rule 2: the free fix sits on an amber result, so there must be no Pro prompt anywhere near it.
+    [Fact]
+    public Task Browser_check_tab_never_mentions_Pro_and_every_button_has_text() => WpfHost.RunAsync(async () =>
+    {
+        var (samples, browsers) = await CheckedBrowsersAsync();
+        using var _ = samples;
+        foreach (var result in browsers.Sections.SelectMany(s => s.Results).Where(r => r.HasSteps))
+        {
+            result.ToggleStepsCommand.Execute(null);
+        }
+
+        var view = new BrowserCheckView { DataContext = browsers, Width = 1040 };
+        view.Measure(new Size(1040, 8000));
+        view.Arrange(new Rect(0, 0, 1040, 8000));
+        view.UpdateLayout();
+
+        var words = AllText(view).ToList();
+        var labels = FindVisual<Button>(view).Select(b => b.Content as string).ToList();
+        Assert.Contains("Remove these settings", labels);
+        Assert.Contains("Open search settings", labels);
+        Assert.All(labels, l => Assert.False(string.IsNullOrWhiteSpace(l), "A browser result button has no text"));
+        Assert.DoesNotContain(words, w => System.Text.RegularExpressions.Regex.IsMatch(w, @"\bPro\b|licence|upgrade", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+    });
+
+    [Fact]
+    public void Choice_window_has_No_as_the_safe_default()
+    {
+        WpfHost.Run(() =>
+        {
+            // Built the way DialogService.Confirm builds it.
+            var window = new ChoiceWindow(new Choice("Close the browser now?", "Some words", PrimaryText: "Not now", SecondaryText: "Close Google Chrome now"));
+            LayOut((FrameworkElement)window.Content);
+
+            Assert.Equal("Not now", window.PrimaryButton.Content);
+            Assert.True(window.PrimaryButton.IsDefault);
+            Assert.Equal("Close Google Chrome now", window.SecondaryButton.Content);
+            Assert.Equal(Visibility.Visible, window.SecondaryButton.Visibility);
+            Assert.Equal(ChoiceResult.Closed, window.Result);
+            window.Close();
+        });
+    }
+
+    [Fact]
     public void Message_window_shows_heading_and_text()
     {
         WpfHost.Run(() =>
@@ -194,6 +416,29 @@ public class WindowSmokeTests
             window.Close();
         });
     }
+
+    // Walks the visual tree, which includes items drawn from templates once layout has run.
+    private static IEnumerable<T> FindVisual<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match)
+            {
+                yield return match;
+            }
+
+            foreach (var nested in FindVisual<T>(child))
+            {
+                yield return nested;
+            }
+        }
+    }
+
+    private static IEnumerable<string> AllText(DependencyObject root) =>
+        FindVisual<TextBlock>(root).Select(t => t.Text)
+            .Concat(FindVisual<ContentPresenter>(root).Select(c => c.Content as string ?? ""))
+            .Where(t => t.Length > 0);
 
     // Walks the logical tree, which exists before the window is shown on screen.
     private static IEnumerable<T> FindAll<T>(DependencyObject root) where T : DependencyObject

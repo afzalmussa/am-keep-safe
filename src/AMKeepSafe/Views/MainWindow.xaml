@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:AMKeepSafe.ViewModels"
+        xmlns:views="clr-namespace:AMKeepSafe.Views"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="AM Keep Safe"
@@ -68,33 +69,14 @@
                        Text="Test mode is on. The app will show what it would do, but nothing on this PC will be changed." />
         </Border>
 
-        <TabControl Grid.Row="2" Style="{StaticResource MainTabControl}" ItemContainerStyle="{StaticResource MainTabItem}">
+        <TabControl Grid.Row="2" Style="{StaticResource MainTabControl}" ItemContainerStyle="{StaticResource MainTabItem}"
+                    SelectedIndex="{Binding SelectedTab}">
             <TabItem Header="Safety check" AutomationProperties.Name="Safety check">
-                <ScrollViewer Style="{StaticResource TabPage}">
-                    <Border Style="{StaticResource Card}" MaxWidth="820" HorizontalAlignment="Left">
-                        <StackPanel>
-                            <TextBlock Text="Safety check" Style="{StaticResource HeadingText}" />
-                            <TextBlock Style="{StaticResource BodyText}" Margin="0,12,0,0"
-                                       Text="Check how your PC is set up: Windows updates, antivirus, firewall, backups and more. Each result says what it means in one sentence, and what you can do about it." />
-                            <TextBlock Style="{StaticResource MutedText}" Margin="0,12,0,0"
-                                       Text="This part of the app is still being built." />
-                        </StackPanel>
-                    </Border>
-                </ScrollViewer>
+                <views:SafetyCheckView DataContext="{Binding SafetyCheck}" />
             </TabItem>
 
             <TabItem Header="Browser check" AutomationProperties.Name="Browser check">
-                <ScrollViewer Style="{StaticResource TabPage}">
-                    <Border Style="{StaticResource Card}" MaxWidth="820" HorizontalAlignment="Left">
-                        <StackPanel>
-                            <TextBlock Text="Browser check" Style="{StaticResource HeadingText}" />
-                            <TextBlock Style="{StaticResource BodyText}" Margin="0,12,0,0"
-                                       Text="Look at Edge, Chrome and Firefox for a changed search engine or home page, add-ons you may not recognise, and websites allowed to send you notifications." />
-                            <TextBlock Style="{StaticResource MutedText}" Margin="0,12,0,0"
-                                       Text="This part of the app is still being built." />
-                        </StackPanel>
-                    </Border>
-                </ScrollViewer>
+                <views:BrowserCheckView DataContext="{Binding BrowserCheck}" />
             </TabItem>
 
             <TabItem Header="Scam help" AutomationProperties.Name="Scam help">
@@ -138,6 +120,7 @@
                             Margin="16,0,0,0" />
                 </StackPanel>
                 <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="Undo changes" Style="{StaticResource LinkButton}" Command="{Binding OpenUndoCommand}" Margin="0,0,14,0" />
                     <Button Content="View log" Style="{StaticResource LinkButton}" Command="{Binding ViewLogCommand}" Margin="0,0,14,0" />
                     <Button Content="Report a problem" Style="{StaticResource LinkButton}" Command="{Binding ReportProblemCommand}" Margin="0,0,14,0" />
                     <Button Content="Check for updates" Style="{StaticResource LinkButton}" Command="{Binding CheckForUpdatesCommand}" Margin="0,0,14,0" />

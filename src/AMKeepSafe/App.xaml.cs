@@ -1,10 +1,18 @@
 using System.Windows;
 using System.Windows.Threading;
+using AMKeepSafe.Core.Browsers;
+using AMKeepSafe.Core.Checks;
+using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Configuration;
+using AMKeepSafe.Core.Fixes;
 using AMKeepSafe.Core.Logging;
+using AMKeepSafe.Core.Undo;
 using AMKeepSafe.Services;
 using AMKeepSafe.ViewModels;
 using AMKeepSafe.Views;
+using AMKeepSafe.Windows.Browsers;
+using AMKeepSafe.Windows.Checks;
+using AMKeepSafe.Windows.Fixes;
 using AMKeepSafe.Windows.Platform;
 
 namespace AMKeepSafe;
@@ -55,7 +63,55 @@ public partial class App : Application
         var shell = new WindowsShellLauncher(_log);
         var dialogs = new DialogService();
 
-        var viewModel = new MainViewModel(_log, shell, dialogs, settings, options);
+        var powerShell = new PowerShellRunner(_log);
+        var registry = new WindowsRegistryReader();
+
+        // The Browser check reads the browsers of the account the app runs as. Profile files are only read.
+        var browserLocations = BrowserLocations.ForCurrentUser();
+        var browserPolicies = new BrowserPolicyReader(registry, browserLocations);
+        var browserText = BrowserText.LoadEmbedded();
+        var browsers = new BrowserCheckRunner(
+            new ChromiumReader(browserLocations),
+            new FirefoxReader(browserLocations),
+            browserPolicies,
+            new PcContextInfo(powerShell),
+            SearchEngineList.LoadEmbedded(),
+            KnownBadExtensionList.LoadEmbedded(),
+            browserText,
+            _log);
+
+        var checks = SafetyCheckSet.Create(new CheckSources(
+            registry,
+            new WindowsProcessList(),
+            new WindowsUpdateInfo(powerShell),
+            new AntivirusInfo(powerShell),
+            new FirewallInfo(powerShell),
+            new EncryptionInfo(powerShell),
+            new SecureBootTpmInfo(powerShell),
+            new Smb1Info(powerShell),
+            RemoteToolList.LoadEmbedded(),
+            TimeProvider.System,
+            browsers));
+        var catalog = CheckCatalog.LoadEmbedded();
+
+        // Everything that changes the PC goes through the fix runner: preview, record, back up, change, check, log.
+        var changer = new WindowsSystemChanger(powerShell, registry);
+        var journal = new FileUndoJournal(AppPaths.UndoHistory, _log);
+        var fixRunner = new FixRunner(changer, journal, _log, TimeProvider.System, options.DryRun, AppPaths.Backups);
+        var fixCatalog = FixCatalog.LoadEmbedded();
+        var systemDrive = Environment.GetEnvironmentVariable("SystemDrive") ?? "C:";
+        var fixes = new FixCoordinator(FixSet.Create(changer, systemDrive, browserPolicies), fixCatalog, fixRunner, dialogs, _log);
+        var undo = new UndoViewModel(new UndoService(fixRunner, changer, journal, fixCatalog.Common, _log, TimeProvider.System), fixCatalog.Common, dialogs, shell, _log);
+
+        // Result buttons can move between tabs, so they need the main view model, which is made last.
+        MainViewModel? main = null;
+        void GoToTab(AppTab tab) => main?.GoToTab(tab);
+
+        var safetyCheck = new SafetyCheckViewModel(
+            new SafetyCheckRunner(checks, catalog, _log), catalog, shell, dialogs, _log, fixes, new ResultLinks(browserText.PageAddress, GoToTab));
+        var browserCheck = new BrowserCheckViewModel(browsers, shell, dialogs, _log, fixes, new WindowsBrowserProcesses(_log), GoToTab);
+
+        var viewModel = main = new MainViewModel(_log, shell, dialogs, settings, options, safetyCheck, undo, browserCheck);
 
         var window = new MainWindow { DataContext = viewModel };
         MainWindow = window;

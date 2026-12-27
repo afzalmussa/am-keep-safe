@@ -1,0 +1,46 @@
+<UserControl x:Class="AMKeepSafe.Views.SafetyCheckView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:AMKeepSafe.ViewModels"
+             xmlns:checks="clr-namespace:AMKeepSafe.Core.Checks;assembly=AMKeepSafe.Core"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SafetyCheckViewModel}">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/AMKeepSafe;component/Theme/ResultCard.xaml" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="32,28" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Safety check" Style="{StaticResource HeadingText}" />
+            <TextBlock Style="{StaticResource BodyText}" Margin="0,10,0,0"
+                       Text="Check how your PC is set up. This only looks: nothing on your PC is changed. It takes about a minute." />
+
+            <Button Content="{Binding CheckButtonText}" Command="{Binding CheckCommand}" Style="{StaticResource PrimaryButton}"
+                    FontSize="20" Padding="40,12" MinHeight="56" Margin="0,20,0,0" HorizontalAlignment="Left" />
+
+            <!-- Progress: a steady bar and plain words. Nothing flashes. -->
+            <StackPanel Margin="0,20,0,0" Visibility="{Binding IsChecking, Converter={StaticResource BoolToVisibility}}">
+                <ProgressBar Height="10" Maximum="{Binding ChecksTotal}" Value="{Binding ChecksDone}" MaxWidth="480" HorizontalAlignment="Stretch"
+                             Foreground="{StaticResource StatusGoodBrush}" Background="{StaticResource SurfaceBrush}"
+                             BorderBrush="{StaticResource BorderBrush}" AutomationProperties.Name="Safety check progress" />
+                <TextBlock Text="{Binding ProgressText}" Style="{StaticResource MutedText}" Margin="0,8,0,0"
+                           AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+
+            <!-- Headline. Never says the PC "is safe" (trust rule 3). -->
+            <Border Style="{StaticResource Card}" Margin="0,24,0,16" Padding="22,18"
+                    Visibility="{Binding HasResults, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Headline}" Style="{StaticResource SubheadingText}" AutomationProperties.LiveSetting="Polite" />
+                    <Button Content="{Binding WhatWeCheckedLink}" Command="{Binding ShowWhatWeCheckedCommand}" Style="{StaticResource LinkButton}"
+                            HorizontalAlignment="Left" Margin="-4,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Results}" ItemTemplate="{StaticResource ResultCard}" Focusable="False" AutomationProperties.Name="Safety check results" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
