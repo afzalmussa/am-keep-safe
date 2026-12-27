@@ -25,13 +25,15 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Or on GitHub, open **Releases**, then **Draft a new release**, type `v0.1.0` as a new tag on `main`, and publish. Either way the **Release** workflow:
+Or on GitHub, open **Releases**, then **Draft a new release**, type `v0.1.0` in **Choose a tag** and pick **Create new tag on publish**, keep the target as `main`, and click **Publish release** (not **Save draft**: a draft doesn't create the tag). Either way the **Release** workflow:
 
 1. checks the tag looks like `v1.2.3` or `v1.2.3-beta.1`,
 2. runs every test,
 3. builds the single-file `AMKeepSafe.exe`,
 4. writes `AMKeepSafe.exe.sha256` with its fingerprint,
-5. creates the GitHub Release with both files and notes generated from the merged pull requests.
+5. attaches both files to the release. If the release was made on the Releases page, its notes are kept; if it was made by pushing a tag, the workflow creates it with notes generated from the merged pull requests.
+
+A release made on the Releases page has no files for the few minutes the workflow takes, so the download link only works once the run on the [Actions page](https://github.com/afzalmussa/am-keep-safe/actions) has finished.
 
 The file is always called `AMKeepSafe.exe`, so [the download link](https://github.com/afzalmussa/am-keep-safe/releases/latest/download/AMKeepSafe.exe) in the README always gets the newest release.
 
