@@ -114,10 +114,17 @@ public class MainViewModelTests
     }
 
     [Fact]
-    public void Enter_licence_key_explains_safety_features_stay_free()
+    public void Enter_licence_key_opens_the_licence_window()
     {
         Create().EnterLicenceKeyCommand.Execute(null);
 
-        Assert.Contains("Every safety feature", Assert.Single(_dialogs.Messages).Message);
+        Assert.Equal(1, _dialogs.LicenceShown);
+        Assert.Empty(_dialogs.Messages);
+    }
+
+    [Fact]
+    public void Without_a_licence_the_Pro_tab_says_the_safety_features_are_included()
+    {
+        Assert.Equal("You're using the free version. All the safety features are included.", Create().LicenceDescription);
     }
 }

@@ -17,12 +17,12 @@ namespace AMKeepSafe.UI.Tests;
 public class WindowSmokeTests
 {
     // Built the way the app builds it, so every binding has something to bind to.
-    private static MainViewModel CreateViewModel(bool dryRun = false) =>
-        SampleChecks.MainWindowModel(SampleChecks.ViewModel(SampleChecks.Mixed()), dryRun);
+    private static MainViewModel CreateViewModel(bool dryRun = false, AppSettings? settings = null) =>
+        SampleChecks.MainWindowModel(SampleChecks.ViewModel(SampleChecks.Mixed()), dryRun, settings: settings);
 
-    private static MainWindow CreateMainWindow(bool dryRun = false)
+    private static MainWindow CreateMainWindow(bool dryRun = false, AppSettings? settings = null)
     {
-        var window = new MainWindow { DataContext = CreateViewModel(dryRun) };
+        var window = new MainWindow { DataContext = CreateViewModel(dryRun, settings) };
         LayOut((FrameworkElement)window.Content);
         return window;
     }
@@ -157,10 +157,23 @@ public class WindowSmokeTests
     {
         WpfHost.Run(() =>
         {
-            var window = CreateMainWindow();
+            var window = CreateMainWindow(settings: new AppSettings());
 
             var getPro = FindAll<Button>(window).Single(b => (b.Content as string) == "Get Pro");
             Assert.False(IsVisibleInTree(getPro));
+            window.Close();
+        });
+    }
+
+    [Fact]
+    public void Get_Pro_shows_with_the_shipped_checkout_link()
+    {
+        WpfHost.Run(() =>
+        {
+            var window = CreateMainWindow();
+
+            var getPro = FindAll<Button>(window).Single(b => (b.Content as string) == "Get Pro");
+            Assert.True(IsVisibleInTree(getPro));
             window.Close();
         });
     }

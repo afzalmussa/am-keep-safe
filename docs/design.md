@@ -17,7 +17,7 @@ The product brief is the spec. This file records the decisions made while turnin
 
 **Copied from AM Speed Up, not shared.** Logging, undo journal, settings, theme, workflows and (in phase 6) licensing are copied and adapted rather than moved into a shared package. A shared package would need its own versioning and publishing for two small apps.
 
-**Lemon Squeezy.** Product id, variant id and checkout URL are given at the start of phase 6. Until then the shipped settings refuse every key and hide "Get Pro". The 3-PC limit is set on the product in the Lemon Squeezy dashboard. Same rules as Speed Up: check online every 7 days, 30 days of grace without a successful check.
+**Polar.** AM Software sells licences through Polar (polar.sh), which replaced Lemon Squeezy during phase 6 (see below). The 3-PC limit is set on the product's License Keys benefit in the Polar dashboard. Same rules as Speed Up: check online every 7 days, 30 days of grace without a successful check.
 
 **No AM Software prompt next to results.** A red result never shows "Contact AM Software". Paid help is offered only in the footer, Scam help and Send to AM Software.
 
@@ -121,6 +121,22 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 **The Safety check's remote control apps result gains an "Open Scam help" button**, and after an app is removed on Scam help, that result is checked again.
 
 **Contacts confirmed, apart from 159.** On 27 December 2026 the National Cyber Security Centre's phishing pages confirmed Report Fraud (0300 123 2040, reportfraud.police.uk, for England, Wales and Northern Ireland), Police Scotland on 101, 7726 for scam texts and report@phishing.gov.uk for scam emails. Those contacts are marked `"checked": true`. The 159 bank line is from the phase notes: Stop Scams UK's site turns away automated requests, so it stays `"checked": false` until someone confirms it in a browser.
+
+## Phase 6: licensing
+
+**Copied from AM Speed Up and renamed**, as agreed before phase 1: `LicenceManager`, `PolarLicenceService`, `LicenceText` and `DeveloperMode` in Core, `DpapiLicenceStore` in the Windows project, and the licence window. The tests came across too. Phase 6 was first built for Lemon Squeezy, then moved to Polar when AM Software did (Lemon Squeezy stops taking payments on 31 March 2027, and its replacement has no licence keys). Speed Up had already moved and was tested end to end against the live Polar account, so its Polar code was copied rather than written again.
+
+**How keys are checked.** Polar's customer portal licence endpoints (`https://api.polar.sh/v1/customer-portal/license-keys/activate`, `validate` and `deactivate`) are made for desktop apps and need no access token, so there's no secret in the app. Every request is a JSON POST with `Polar-Version: 2026-10`. A key is activated once per PC, because Polar counts every activation as another device even on the same PC, and the activation id is saved. After that it's only validated. It's checked online when the app opens if 7 days have passed, without holding up the window. No answer never counts against the customer: Pro keeps working for 30 days from the last good check, then pauses until a check succeeds. Only a clear answer from Polar (not found, expired, no longer active) ends Pro straight away. A busy or broken server, a timeout, no internet, or a page that isn't from Polar (a wi-fi login page, say) is never taken as an answer about the key, and nor is a request Polar rejects as malformed (400, 401, 422), since that's a problem with the app, not the customer. "Activation limit already reached" tells the customer the key is on as many PCs as it allows. "Does not support activations" means Limit Activations is off on the benefit, which is a setup problem and is shown as one. "Remove this PC" gives the activation back, and refuses to forget the key while offline, so a PC space is never lost.
+
+**Only AM Keep Safe keys count.** All AM Software apps share one Polar organisation, so a key must also have been issued by AM Keep Safe Pro's License Keys benefit (`a7bcfc37-1206-4c92-828c-e2ffe1da0b56`). Unlike Speed Up, where the benefit is optional, Keep Safe needs it: with no benefit id set, nothing is sent and the app shows a setup problem. A genuine key for another benefit, AM Speed Up's included, is refused, and its activation is given straight back so the customer doesn't lose a PC space. Tests pin the shipped organisation id, benefit id and checkout link, check that AM Speed Up's benefit and checkout link never appear, and fail if the shipped settings point at Polar's test site (`sandbox-api.polar.sh`). The product id (`d8485ebe-d4ad-4a5a-af22-716c38156010`) is noted in `appsettings.json` for reference only, since Polar's answers name the benefit, not the product.
+
+**To check in the Polar dashboard.** The AM Keep Safe Pro benefit needs Limit Activations turned on (set to 3), and ideally "Enable user to deactivate instances via Polar". Test on the live account with a 100% discount code, never a real card, and disable the code afterwards.
+
+**Privacy, trust rule 8.** Checking a licence sends only the key, AM Software's Polar organisation id and a random label such as "AM Keep Safe PC 1A2B3C4D". Keys are never written to the log in full, only the first and last four characters. The saved licence is encrypted with Windows' data protection for this PC.
+
+**Developer mode.** A Debug build with `AMKEEPSAFE_DEV_PRO=1` set acts as Pro without a key, for testing phase 7. Release builds don't contain the switch.
+
+**The Pro tab** now says where the licence stands and has "Your licence" and "Get AM Keep Safe Pro" buttons. The Pro features themselves come in phase 7.
 
 ## Open questions
 

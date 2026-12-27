@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Keeps the licence encrypted and tied to this PC. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AMKeepSafe.Core\AMKeepSafe.Core.csproj" />
   </ItemGroup>
 

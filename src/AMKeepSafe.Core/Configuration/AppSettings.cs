@@ -27,8 +27,8 @@ public sealed record AppSettings
     /// <summary>Where "Send to AM Software" addresses its email.</summary>
     public string? ReportEmail { get; init; }
 
-    /// <summary>Which Lemon Squeezy store and product a licence key must belong to.</summary>
-    public LemonSqueezySettings? LemonSqueezy { get; init; }
+    /// <summary>Which Polar organisation and product benefit a licence key must belong to.</summary>
+    public PolarSettings? Polar { get; init; }
 
     public bool HasCheckoutUrl => IsUsableUrl(CheckoutUrl);
 
@@ -84,18 +84,26 @@ public sealed record AppSettings
 }
 
 /// <summary>
-/// A licence key only turns on Pro if Lemon Squeezy says it was sold by this store for this product.
-/// Without this check, a key for any other Lemon Squeezy product (AM Speed Up, for example) would work.
-/// These ids aren't secret.
+/// A licence key only turns on Pro if Polar finds it in AM Software's organisation and it was issued
+/// by AM Keep Safe Pro's licence key benefit. Every AM Software app shares the organisation, so the
+/// benefit is what stops an AM Speed Up key working here. These ids aren't secret: Polar's own guide
+/// says to put them in the app.
 /// </summary>
-public sealed record LemonSqueezySettings
+public sealed record PolarSettings
 {
-    public long StoreId { get; init; }
+    /// <summary>From Polar's dashboard: Settings, then Identifiers.</summary>
+    public string? OrganizationId { get; init; }
 
-    public long ProductId { get; init; }
+    /// <summary>The id of the License Keys benefit on the AM Keep Safe product. Required.</summary>
+    public string? BenefitId { get; init; }
 
-    /// <summary>Optional. When set, the key must also be for this variant.</summary>
-    public long? VariantId { get; init; }
+    /// <summary>Use Polar's test site (sandbox-api.polar.sh) instead of the real one. Never in a release.</summary>
+    public bool Sandbox { get; init; }
 
-    public bool IsConfigured => StoreId > 0 && ProductId > 0;
+    public Guid? OrganizationGuid => Guid.TryParse(OrganizationId?.Trim(), out var id) && id != Guid.Empty ? id : null;
+
+    public Guid? BenefitGuid => Guid.TryParse(BenefitId?.Trim(), out var id) && id != Guid.Empty ? id : null;
+
+    /// <summary>Both ids are needed: without the benefit, a key for another AM Software app would count.</summary>
+    public bool IsConfigured => OrganizationGuid is not null && BenefitGuid is not null;
 }

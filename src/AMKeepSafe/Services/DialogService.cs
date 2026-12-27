@@ -7,6 +7,9 @@ namespace AMKeepSafe.Services;
 
 public sealed class DialogService : IDialogService
 {
+    /// <summary>Set once the app has made it, since it needs the dialog service itself.</summary>
+    public LicenceViewModel? Licence { get; set; }
+
     public void ShowMessage(string title, string message) => MessageWindow.Show(ActiveWindow(), title, message);
 
     public bool ConfirmPreview(FixPreview preview)
@@ -18,6 +21,17 @@ public sealed class DialogService : IDialogService
     public void ShowUndo(UndoViewModel undo)
     {
         var window = new UndoWindow { DataContext = undo, Owner = ActiveWindow() };
+        window.ShowDialog();
+    }
+
+    public void ShowLicence()
+    {
+        if (Licence is null)
+        {
+            return;
+        }
+
+        var window = new LicenceWindow { DataContext = Licence, Owner = ActiveWindow() };
         window.ShowDialog();
     }
 

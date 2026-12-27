@@ -1,5 +1,6 @@
 using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Configuration;
+using AMKeepSafe.Core.Licensing;
 using AMKeepSafe.Core.Logging;
 using AMKeepSafe.Core.Platform;
 using AMKeepSafe.Services;
@@ -14,6 +15,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IShellLauncher _shell;
     private readonly IDialogService _dialogs;
     private readonly AppSettings _settings;
+    private readonly LicenceManager? _licence;
 
     public MainViewModel(
         IAppLog log,
@@ -24,8 +26,21 @@ public sealed partial class MainViewModel : ObservableObject
         SafetyCheckViewModel? safetyCheck = null,
         UndoViewModel? undo = null,
         BrowserCheckViewModel? browserCheck = null,
-        ScamHelpViewModel? scamHelp = null)
+        ScamHelpViewModel? scamHelp = null,
+        LicenceManager? licence = null)
     {
+        _licence = licence;
+        if (licence is not null)
+        {
+            licence.Changed += () =>
+            {
+                OnPropertyChanged(nameof(LicenceStatusText));
+                OnPropertyChanged(nameof(LicenceDescription));
+                OnPropertyChanged(nameof(IsPro));
+                OnPropertyChanged(nameof(CanGetPro));
+            };
+        }
+
         ScamHelp = scamHelp;
         SafetyCheck = safetyCheck;
         Undo = undo;
@@ -67,10 +82,12 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>True when started with --dry-run. Nothing on the PC is changed, only logged.</summary>
     public bool IsDryRun { get; }
 
-    // Licensing arrives in phase 6. Until then everyone is on the free version.
-    public string LicenceStatusText => "Free version";
+    public string LicenceStatusText => _licence is null ? "Free version" : LicenceText.Badge(_licence.Current);
 
-    public bool IsPro => false;
+    public bool IsPro => _licence?.Current.IsPro ?? false;
+
+    /// <summary>A sentence about the licence for the Pro tab, such as "Pro is switched on for this PC."</summary>
+    public string LicenceDescription => LicenceText.Describe(_licence?.Current ?? new LicenceStatus(LicenceState.Free, null));
 
     /// <summary>The header's "Get Pro" button shows on the free version when a checkout link is set up.</summary>
     public bool CanGetPro => !IsPro && _settings.HasCheckoutUrl;
@@ -118,10 +135,32 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void EnterLicenceKey()
     {
-        _log.Info("User clicked Enter licence key. Licence keys aren't supported in this build yet.");
-        _dialogs.ShowMessage(
-            "Licence keys aren't ready yet",
-            "This test version can't take a licence key yet. Every safety feature in AM Keep Safe is free, with or without a key.");
+        _log.Info("User opened the licence window.");
+        _dialogs.ShowLicence();
+    }
+
+    /// <summary>
+    /// Checks the licence online if it's due (every 7 days). Runs in the background when the window
+    /// opens, so a slow or missing internet connection never holds up the app.
+    /// </summary>
+    public Task CheckLicenceInBackground()
+    {
+        if (_licence is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        return Task.Run(async () =>
+        {
+            try
+            {
+                await _licence.CheckIfDueAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                _log.Warning("The licence check didn't finish.", ex);
+            }
+        });
     }
 
     [RelayCommand]

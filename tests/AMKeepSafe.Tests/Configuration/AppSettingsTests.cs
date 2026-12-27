@@ -12,7 +12,7 @@ public class AppSettingsTests
     {
         var settings = AppSettings.LoadEmbedded();
 
-        Assert.NotNull(settings.LemonSqueezy);
+        Assert.NotNull(settings.Polar);
     }
 
     [Fact]
@@ -22,30 +22,22 @@ public class AppSettingsTests
     }
 
     [Fact]
-    public void Until_the_product_exists_the_shipped_settings_hide_Get_Pro_and_refuse_every_key()
-    {
-        // Phase 6 fills these in. If this fails, check the ids are AM Keep Safe's, not AM Speed Up's.
-        var settings = AppSettings.LoadEmbedded();
-
-        Assert.False(settings.HasCheckoutUrl);
-        Assert.False(settings.LemonSqueezy!.IsConfigured);
-    }
-
-    [Fact]
     public void Reads_every_value()
     {
         var settings = Parse("""
             {
-              "checkoutUrl": "https://example.lemonsqueezy.com/checkout/buy/abc",
+              "checkoutUrl": "https://buy.polar.sh/polar_cl_abc",
               "reportEmail": "help@example.co.uk",
-              "lemonSqueezy": { "storeId": 1, "productId": 2, "variantId": 3 }
+              "polar": { "organizationId": "11111111-1111-1111-1111-111111111111", "benefitId": "22222222-2222-2222-2222-222222222222" }
             }
             """);
 
         Assert.True(settings.HasCheckoutUrl);
         Assert.Equal("help@example.co.uk", settings.ReportEmailOrDefault);
-        Assert.Equal(new LemonSqueezySettings { StoreId = 1, ProductId = 2, VariantId = 3 }, settings.LemonSqueezy);
-        Assert.True(settings.LemonSqueezy!.IsConfigured);
+        Assert.Equal(Guid.Parse("11111111-1111-1111-1111-111111111111"), settings.Polar!.OrganizationGuid);
+        Assert.Equal(Guid.Parse("22222222-2222-2222-2222-222222222222"), settings.Polar.BenefitGuid);
+        Assert.False(settings.Polar.Sandbox);
+        Assert.True(settings.Polar.IsConfigured);
     }
 
     [Fact]
@@ -68,7 +60,7 @@ public class AppSettingsTests
 
         Assert.False(settings.HasCheckoutUrl);
         Assert.Equal(AppSettings.DefaultReportEmail, settings.ReportEmailOrDefault);
-        Assert.Null(settings.LemonSqueezy);
+        Assert.Null(settings.Polar);
     }
 
     [Theory]
@@ -97,12 +89,12 @@ public class AppSettingsTests
     }
 
     [Theory]
-    [InlineData(0, 0, false)]
-    [InlineData(1, 0, false)]
-    [InlineData(0, 1, false)]
-    [InlineData(1, 1, true)]
-    public void Lemon_Squeezy_needs_both_a_store_and_a_product(long store, long product, bool configured)
+    [InlineData(null, null, false)]
+    [InlineData("11111111-1111-1111-1111-111111111111", null, false)]
+    [InlineData(null, "22222222-2222-2222-2222-222222222222", false)]
+    [InlineData("11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222", true)]
+    public void Polar_needs_both_the_organisation_and_the_benefit(string? organisation, string? benefit, bool configured)
     {
-        Assert.Equal(configured, new LemonSqueezySettings { StoreId = store, ProductId = product }.IsConfigured);
+        Assert.Equal(configured, new PolarSettings { OrganizationId = organisation, BenefitId = benefit }.IsConfigured);
     }
 }
