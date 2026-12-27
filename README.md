@@ -4,13 +4,13 @@
 
 # AM Keep Safe
 
-> **Still being built.** There's no download yet. The first release will appear on the [releases page](https://github.com/afzalmussa/am-keep-safe/releases) when it's ready.
-
 AM Keep Safe checks whether your Windows PC is set up safely and explains what it finds in everyday words. It can fix common problems for you, always showing you exactly what will change first, and it can undo every change it makes. It can also tidy up a web browser that has been taken over by unwanted settings, and it gives calm, step-by-step help if you've been targeted by a scam.
 
 AM Keep Safe is **not an antivirus**. It doesn't scan for viruses itself. It checks that the protection already built into Windows, such as Microsoft Defender and the firewall, is switched on and working.
 
-<!-- Screenshot: the Safety check tab after a check, showing a mix of green and amber results. -->
+<p align="center">
+  <img src="assets/screenshots/safety-check.png" alt="The Safety check tab after a check. The firewall result needs attention and is opened to show two steps to fix it. The Windows version result is worth a look." width="720">
+</p>
 
 ## Download
 
@@ -64,8 +64,6 @@ When nothing needs attention, AM Keep Safe says "No problems found in the things
 
 Every word the check uses, and the rules that decide each colour, are in [`data/checks.json`](data/checks.json). The list of remote control apps is in [`data/remote-tools.json`](data/remote-tools.json).
 
-<!-- Screenshot: a result opened to show its "How to fix" steps. -->
-
 ## Browser check
 
 The **Browser check** tab looks at Microsoft Edge, Google Chrome and Firefox, in every profile, for:
@@ -81,7 +79,9 @@ If settings on the PC are controlling a browser, **Remove these settings** shows
 
 The words, the list of well-known search engines and the list of harmful add-ons are in [`data/browser-check.json`](data/browser-check.json), [`data/search-engines.json`](data/search-engines.json) and [`data/extensions-known-bad.json`](data/extensions-known-bad.json).
 
-<!-- Screenshot: the Browser check tab with a changed search engine and the "Managed by your organisation" result. -->
+<p align="center">
+  <img src="assets/screenshots/browser-check.png" alt="The Browser check tab for Google Chrome, showing a 'Managed by your organisation' result with a button to remove the settings, and a search engine that isn't recognised." width="720">
+</p>
 
 ## Scam help
 
@@ -93,7 +93,9 @@ The **Scam help** tab is for when something has already happened. You choose wha
 
 The words, phone numbers and websites are in [`data/scam-help.json`](data/scam-help.json).
 
-<!-- Screenshot: the Scam help tab with "I let someone connect to my computer" chosen. -->
+<p align="center">
+  <img src="assets/screenshots/scam-help.png" alt="The Scam help tab with 'I let someone connect to my computer' chosen, showing five steps to take and who can help." width="720">
+</p>
 
 ## Free and Pro
 
@@ -141,7 +143,9 @@ To undo a change, click **Undo changes** at the bottom of the window. You'll see
 
 To see what a fix would do without changing anything, start the app with `--dry-run`. A yellow banner shows that test mode is on, and everything it would have done is written in the log.
 
-<!-- Screenshot: the preview window for turning the firewall on. -->
+<p align="center">
+  <img src="assets/screenshots/preview.png" alt="The preview before a fix, showing exactly what will change and how to undo it, with Cancel and Make the change buttons." width="480">
+</p>
 
 ## System requirements
 
