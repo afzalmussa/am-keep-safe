@@ -1,6 +1,7 @@
 {
-  // Edge and Chrome add-ons removed from the Chrome Web Store after security researchers found they
-  // were harmful. Removal from the store doesn't uninstall them, so they can still be on a PC.
+  // Edge and Chrome add-ons removed from the Chrome Web Store or Microsoft Edge Add-ons after security
+  // researchers found they were harmful. Removal from the store doesn't uninstall them, so they can
+  // still be on a PC.
   //
   //   id         The add-on's 32-letter id, as shown on the browser's extensions page
   //   name       Its name when it was found
@@ -8,12 +9,16 @@
   //   confirmed  true once the id has been checked against the source report itself
   //
   // Checked on 27 December 2026:
-  //   GitLab Threat Intelligence, February 2025: the ids and names below match the report's own
-  //   list of extension ids. The report lists 16; only these five are here so far.
-  //   Koi Security's RedDirection report (July 2025): Koi's blog post now redirects elsewhere, so the
-  //   ids were checked against Koi's indicators of compromise as republished in eSentire's advisory,
-  //   and kgmeffmlnkfnjpgmdndccklfigfhajen also against Koi's own Koidex report for it. The
-  //   BleepingComputer article names the add-ons but not their ids.
+  //   GitLab Threat Intelligence, February 2025: all 16 ids in the report's own list of extension
+  //   ids, with their names as the report gives them. The report says all 16 were taken down from
+  //   the Chrome Web Store, and that the attacker took them over from their original developers.
+  //   A 17th id it mentions in passing ("Rakuten Button Canada") isn't in its list, so isn't here.
+  //   Koi Security's RedDirection report (July 2025): all 18 ids (11 Chrome, 7 Edge). Koi's blog
+  //   post now redirects elsewhere, so the ids were checked against Koi's indicators of compromise
+  //   as republished in eSentire's advisory, and kgmeffmlnkfnjpgmdndccklfigfhajen also against
+  //   Koi's own Koidex report for it. Long dashes in the names are written as hyphens.
+  //   Every id here was also looked up in its store on the same day: all 27 Chrome ids are gone from
+  //   the Chrome Web Store and all 7 Edge ids from Microsoft Edge Add-ons.
   // Add-ons that were only harmful for a single hacked version (such as the December 2024 Cyberhaven
   // campaign) are left out on purpose: their current versions are honest.
 
@@ -23,7 +28,34 @@
     { "id": "fedimamkpgiemhacbdhkkaihgofncola", "name": "WAToolkit", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
     { "id": "jlhgcomgldfapimdboelilfcipigkgik", "name": "Color Changer for YouTube", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
     { "id": "jdjldbengpgdcfkljfdmakdgmfpneldd", "name": "Video Effects for YouTube And Audio Enhancer", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "deljjimclpnhngmikaiiodgggdniaooh", "name": "Themes for Chrome and YouTube™ Picture in Picture", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "giaoehhefkmchjbbdnahgeppblbdejmj", "name": "Mike Adblock für Chrome | Chrome-Werbeblocker", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "hmooaemjmediafeacjplpbpenjnpcneg", "name": "Page Refresh", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "acbiaofoeebeinacmcknopaikmecdehl", "name": "Wistia Video Downloader", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "nlgphodeccebbcnkgmokeegopgpnjfkc", "name": "Super dark mode", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "fbcgkphadgmbalmlklhbdagcicajenei", "name": "Emoji keyboard emojis for chrome", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "alplpnakfeabeiebipdmaenpmbgknjce", "name": "Adblocker for Chrome - NoAds", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "ogcaehilgakehloljjmajoempaflmdci", "name": "Adblock for You", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "onomjaelhagjjojbkcafidnepbfkpnee", "name": "Adblock for Chrome", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "bpconcjcammlapcogcnnelfmaeghhagj", "name": "Nimble capture", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
+    { "id": "gdocgbfmddcfnlnpmnghmjicjognhonm", "name": "KProxy", "source": "https://gitlab-com.gitlab.io/gl-security/security-tech-notes/threat-intelligence-tech-notes/malicious-browser-extensions-feb-2025/", "confirmed": true },
     { "id": "kgmeffmlnkfnjpgmdndccklfigfhajen", "name": "Emoji keyboard online - copy&past your emoji.", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
-    { "id": "dpdibkjjgbaadnnjhkmmnenkmbnhpobj", "name": "Free Weather Forecast", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true }
+    { "id": "dpdibkjjgbaadnnjhkmmnenkmbnhpobj", "name": "Free Weather Forecast", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "gaiceihehajjahakcglkhmdbbdclbnlf", "name": "Video Speed Controller - Video manager", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "mlgbkfnjdmaoldgagamcnommbbnhfnhf", "name": "Unlock Discord - VPN Proxy to Unblock Discord Anywhere", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "eckokfcjbjbgjifpcbdmengnabecdakp", "name": "Dark Theme - Dark Reader for Chrome", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "mgbhdehiapbjamfgekfpebmhmnmcmemg", "name": "Volume Max - Ultimate Sound Booster", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "cbajickflblmpjodnjoldpiicfmecmif", "name": "Unblock TikTok - Seamless Access with One-Click Proxy", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "pdbfcnhlobhoahcamoefbfodpmklgmjm", "name": "Unlock YouTube VPN", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "eokjikchkppnkdipbiggnmlkahcdkikp", "name": "Color Picker, Eyedropper - Geco colorpick", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "ihbiedpeaicgipncdnnkikeehnjiddck", "name": "Weather", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "jjdajogomggcjifnjgkpghcijgkbcjdi", "name": "Unlock TikTok", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "mmcnmppeeghenglmidpmjkaiamcacmgm", "name": "Volume Booster - Increase your sound", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "ojdkklpgpacpicaobnhankbalkkgaafp", "name": "Web Sound Equalizer", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "lodeighbngipjjedfelnboplhgediclp", "name": "Header Value", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "hkjagicdaogfgdifaklcgajmgefjllmd", "name": "Flash Player - games emulator", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "gflkbgebojohihfnnplhbdakoipdbpdm", "name": "Youtube Unblocked", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "kpilmncnoafddjpnbhepaiilgkdcieaf", "name": "SearchGPT - ChatGPT for Search Engine", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true },
+    { "id": "caibdnkmpnjhjdfnomfhijhmebigcelo", "name": "Unlock Discord", "source": "https://www.esentire.com/security-advisories/reddirection-browser-extension-campaign", "confirmed": true }
   ]
 }
