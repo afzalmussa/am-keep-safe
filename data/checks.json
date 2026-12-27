@@ -118,14 +118,20 @@
           "consumerEsuEnds": "2027-10-12"
         },
         // Windows 11 versions: the first build number of each, and when each stops getting updates.
-        // 24H2 and 25H2 dates are from Microsoft's notices as reported in October 2026. Recheck on
-        // learn.microsoft.com/windows/release-health before each release.
+        // Checked on 27 December 2026 on Microsoft's release health page
+        // (learn.microsoft.com/windows/release-health/windows11-release-information) and the
+        // Windows 11 lifecycle pages for Home and Pro, and Enterprise and Education. Recheck before
+        // each release. 26H1 is only for new devices that came with it, and isn't offered to
+        // existing PCs. For 26H2 Home and Pro the lifecycle page says 9 October 2028; the release
+        // health page's 10 October 2028 is used, as that is the Patch Tuesday.
         "windows11": [
           { "build": 22000, "version": "21H2", "homeProEnds": "2023-10-10", "enterpriseEnds": "2024-10-08" },
           { "build": 22621, "version": "22H2", "homeProEnds": "2024-10-08", "enterpriseEnds": "2025-10-14" },
           { "build": 22631, "version": "23H2", "homeProEnds": "2025-11-11", "enterpriseEnds": "2026-11-10" },
           { "build": 26100, "version": "24H2", "homeProEnds": "2026-10-13", "enterpriseEnds": "2027-10-12" },
-          { "build": 26200, "version": "25H2", "homeProEnds": "2027-10-12", "enterpriseEnds": "2028-10-10" }
+          { "build": 26200, "version": "25H2", "homeProEnds": "2027-10-12", "enterpriseEnds": "2028-10-10" },
+          { "build": 26300, "version": "26H2", "homeProEnds": "2028-10-10", "enterpriseEnds": "2029-10-09" },
+          { "build": 28000, "version": "26H1", "homeProEnds": "2028-03-14", "enterpriseEnds": "2029-03-13" }
         ]
       },
       "outcomes": {
@@ -382,7 +388,7 @@
       "parameters": {
         "viaOneDrive": "OneDrive is backing up your {folders} folders.",
         "viaFileHistory": "File History is backing up your files.",
-        "oneDriveNotCheckedNote": "AM Keep Safe is running as {runningAs}, so it couldn't check whether OneDrive is backing up {signedIn}'s files.",
+        "differentAccount": "AM Keep Safe is running as {runningAs}, so it could only see OneDrive for that account, not for {signedIn}. To see whether OneDrive is backing up {signedIn}'s files, open OneDrive while {signedIn} is signed in.",
         "folderNames": {
           "Desktop": "Desktop",
           "Documents": "Documents",
@@ -392,11 +398,11 @@
       "outcomes": {
         "allOn": {
           "status": "good",
-          "summary": "{backupHow} System Restore is on too, so Windows can be wound back if an update or app causes trouble."
+          "summary": "{backupHow} System Restore is on too, so Windows can be wound back if an update or app causes trouble.{accountNote}"
         },
         "restoreOff": {
           "status": "attention",
-          "summary": "{backupHow} System Restore is off, though. It lets Windows be wound back if an update or app causes trouble, without touching your files.",
+          "summary": "{backupHow} System Restore is off, though. It lets Windows be wound back if an update or app causes trouble, without touching your files.{accountNote}",
           "howToFix": [
             "Click \"Open System Restore settings\" below.",
             "Select the drive marked (System) and click \"Configure\".",
@@ -406,7 +412,7 @@
         },
         "noFileBackup": {
           "status": "attention",
-          "summary": "Is your stuff backed up? We couldn't see File History or OneDrive backing up your files. If you back up another way, such as to an external drive, you can ignore this.",
+          "summary": "Is your stuff backed up? We couldn't see File History or OneDrive backing up your files. If you back up another way, such as to an external drive, you can ignore this.{accountNote}",
           "howToFix": [
             "The simplest option is OneDrive: open it from the Start menu and choose to back up your Desktop, Documents and Pictures folders.",
             "Or plug in an external drive, click \"Open backup settings\" below and turn on File History."
@@ -415,7 +421,7 @@
         },
         "nothingOn": {
           "status": "attention",
-          "summary": "Is your stuff backed up? We couldn't see File History or OneDrive backing up your files, and System Restore is off. If you back up your files another way, such as to an external drive, it's still worth turning System Restore on.",
+          "summary": "Is your stuff backed up? We couldn't see File History or OneDrive backing up your files, and System Restore is off. If you back up your files another way, such as to an external drive, it's still worth turning System Restore on.{accountNote}",
           "howToFix": [
             "For your files, the simplest option is OneDrive: open it from the Start menu and choose to back up your Desktop, Documents and Pictures folders.",
             "For System Restore, click \"Open System Restore settings\" below, select the drive marked (System), click \"Configure\" and choose \"Turn on system protection\"."
@@ -425,20 +431,22 @@
             { "label": "Open System Restore settings", "settingsPage": "systemProtection" }
           ]
         },
+        // Running as another account with File History off: OneDrive couldn't be checked, so the
+        // files may or may not be backed up. Information, not a warning, unless System Restore is off.
         "oneDriveNotChecked": {
           "status": "info",
-          "summary": "AM Keep Safe is running as {runningAs}, so it couldn't check whether OneDrive is backing up {signedIn}'s files. File History is off. System Restore is on, so Windows can be wound back if an update or app causes trouble.",
+          "summary": "AM Keep Safe is running as {runningAs}, so it could only see OneDrive for that account, not for {signedIn}. File History is off, so we can't tell whether {signedIn}'s files are backed up. System Restore is on, so Windows can be wound back if an update or app causes trouble.",
           "howToFix": [
-            "To check {signedIn}'s files, sign in to Windows as {signedIn}, open OneDrive from the Start menu, then go to Settings, Sync and backup, and Manage back up.",
-            "If the Desktop, Documents and Pictures folders aren't being backed up, turn them on there. If {signedIn} backs up another way, such as to an external drive, you can ignore this."
+            "To see whether OneDrive is backing up {signedIn}'s files, open OneDrive while {signedIn} is signed in.",
+            "If {signedIn} backs up another way, such as to an external drive, you can ignore this."
           ]
         },
         "oneDriveNotCheckedRestoreOff": {
           "status": "attention",
-          "summary": "AM Keep Safe is running as {runningAs}, so it couldn't check whether OneDrive is backing up {signedIn}'s files. File History is off, and System Restore is off too. System Restore lets Windows be wound back if an update or app causes trouble, without touching your files.",
+          "summary": "AM Keep Safe is running as {runningAs}, so it could only see OneDrive for that account, not for {signedIn}. File History is off, so we can't tell whether {signedIn}'s files are backed up. System Restore is off too. It lets Windows be wound back if an update or app causes trouble, without touching your files.",
           "howToFix": [
             "For System Restore, click \"Open System Restore settings\" below, select the drive marked (System), click \"Configure\" and choose \"Turn on system protection\".",
-            "To check {signedIn}'s files, sign in to Windows as {signedIn}, open OneDrive from the Start menu, then go to Settings, Sync and backup, and Manage back up."
+            "To see whether OneDrive is backing up {signedIn}'s files, open OneDrive while {signedIn} is signed in."
           ],
           "actions": [ { "label": "Open System Restore settings", "settingsPage": "systemProtection" } ]
         }

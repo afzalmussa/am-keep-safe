@@ -4,13 +4,13 @@
 
 # AM Keep Safe
 
-> **Still being built.** There's no download yet. The first release will appear on the [releases page](https://github.com/afzalmussa/am-keep-safe/releases) when it's ready.
-
 AM Keep Safe checks whether your Windows PC is set up safely and explains what it finds in everyday words. It can fix common problems for you, always showing you exactly what will change first, and it can undo every change it makes. It can also tidy up a web browser that has been taken over by unwanted settings, and it gives calm, step-by-step help if you've been targeted by a scam.
 
 AM Keep Safe is **not an antivirus**. It doesn't scan for viruses itself. It checks that the protection already built into Windows, such as Microsoft Defender and the firewall, is switched on and working.
 
-<!-- Screenshot: the Safety check tab after a check, showing a mix of green and amber results. -->
+<p align="center">
+  <img src="assets/screenshots/safety-check.png" alt="The Safety check tab after a check. The firewall result needs attention and is opened to show two steps to fix it. The Windows version result is worth a look." width="720">
+</p>
 
 ## Download
 
@@ -20,16 +20,24 @@ It's a single file. There's nothing to install: double-click `AMKeepSafe.exe` to
 
 ## Is it safe?
 
-This section will be written in full before the first release. In short:
+AM Keep Safe is made for people who are nervous about breaking something. These rules are built into the app itself, not just the screens, and the automated tests check them:
 
-- **It looks before it touches.** The safety check only reads your settings.
-- **Nothing changes without your permission.** Every fix shows exactly what will change, and nothing happens until you click to confirm.
-- **Everything can be undone.** Before changing a setting, AM Keep Safe records what it was, and you can put it back from inside the app.
-- **Everything is written down.** Every check, fix and undo goes into a log you can open with "View log".
-- **Nothing about you leaves your PC.** No tracking, no analytics. The only things sent over the internet are licence key checks, and a report to AM Software if you choose to send one.
-- **It never switches off protection.** No feature turns off Microsoft Defender, the firewall, Windows Update or any other protection.
+- **It looks before it touches.** The Safety check and the Browser check only read your settings. Browser profile files are never changed.
+- **Nothing changes without your permission.** Every fix shows exactly what will change, and how it can be undone, before anything happens. Nothing changes until you click to confirm, and the safe choice is always the default button.
+- **Everything can be undone.** Before changing a setting, AM Keep Safe records what it was. Before removing browser settings, it saves a copy. You can put things back from **Undo changes**. The few things that can't be undone, such as removing a remote control app, say so before you confirm.
+- **It never switches off protection.** No feature turns off Microsoft Defender, the firewall, Windows Update, User Account Control or any other protection, and the app refuses any change that would.
+- **It never handles your passwords.** It doesn't read, store or ask for passwords.
+- **No scare tactics.** Results are written calmly, in everyday words. It never says your PC "is safe", only that no problems were found in the things it checked, because no app can promise more than that.
+- **Fixes are free.** Every fix for every result is free, and Pro is never offered next to a problem.
+- **Everything is written down.** Every check, fix and undo goes into a log you can open with **View log**. The logs are kept in `C:\ProgramData\AMSoftware\KeepSafe\logs`.
 
-<!-- To be written: the Windows SmartScreen warning, what it looks like and why it appears. -->
+### The warnings you'll see when you open it
+
+**"Windows protected your PC".** Windows SmartScreen shows this blue box for programs it hasn't seen many people use yet, especially ones without a digital code-signing certificate. AM Keep Safe doesn't have one yet, because they cost money every year. Until it does, click **More info**, check the file is called `AMKeepSafe.exe`, then click **Run anyway**. If you'd rather not, that's a sensible choice too. AM Software can run it for you.
+
+**"Do you want to allow this app to make changes to your device?"** Some checks and every fix need administrator permission, so Windows asks every time AM Keep Safe opens. It will say "Unknown publisher" for the same reason as above. Click **Yes** to carry on.
+
+**Checking your download.** Each release also has a file called `AMKeepSafe.exe.sha256`, which holds a fingerprint of the real file. To check yours matches, open PowerShell in your Downloads folder and run `Get-FileHash AMKeepSafe.exe`, then compare the long number with the one in the `.sha256` file. You don't need to do this, but you can.
 
 ## What it checks
 
@@ -56,8 +64,6 @@ When nothing needs attention, AM Keep Safe says "No problems found in the things
 
 Every word the check uses, and the rules that decide each colour, are in [`data/checks.json`](data/checks.json). The list of remote control apps is in [`data/remote-tools.json`](data/remote-tools.json).
 
-<!-- Screenshot: a result opened to show its "How to fix" steps. -->
-
 ## Browser check
 
 The **Browser check** tab looks at Microsoft Edge, Google Chrome and Firefox, in every profile, for:
@@ -73,7 +79,9 @@ If settings on the PC are controlling a browser, **Remove these settings** shows
 
 The words, the list of well-known search engines and the list of harmful add-ons are in [`data/browser-check.json`](data/browser-check.json), [`data/search-engines.json`](data/search-engines.json) and [`data/extensions-known-bad.json`](data/extensions-known-bad.json).
 
-<!-- Screenshot: the Browser check tab with a changed search engine and the "Managed by your organisation" result. -->
+<p align="center">
+  <img src="assets/screenshots/browser-check.png" alt="The Browser check tab for Google Chrome, showing a 'Managed by your organisation' result with a button to remove the settings, and a search engine that isn't recognised." width="720">
+</p>
 
 ## Scam help
 
@@ -85,7 +93,9 @@ The **Scam help** tab is for when something has already happened. You choose wha
 
 The words, phone numbers and websites are in [`data/scam-help.json`](data/scam-help.json).
 
-<!-- Screenshot: the Scam help tab with "I let someone connect to my computer" chosen. -->
+<p align="center">
+  <img src="assets/screenshots/scam-help.png" alt="The Scam help tab with 'I let someone connect to my computer' chosen, showing five steps to take and who can help." width="720">
+</p>
 
 ## Free and Pro
 
@@ -133,13 +143,31 @@ To undo a change, click **Undo changes** at the bottom of the window. You'll see
 
 To see what a fix would do without changing anything, start the app with `--dry-run`. A yellow banner shows that test mode is on, and everything it would have done is written in the log.
 
-<!-- Screenshot: the preview window for turning the firewall on. -->
+<p align="center">
+  <img src="assets/screenshots/preview.png" alt="The preview before a fix, showing exactly what will change and how to undo it, with Cancel and Make the change buttons." width="480">
+</p>
 
 ## System requirements
 
 - Windows 10 or Windows 11, 64-bit
 - Administrator permission (Windows will ask when the app opens, because some checks need it)
-- An internet connection only for licence key checks
+- An internet connection only for licence key checks, and for app updates if you use them
+- For app updates (Pro): App Installer, which comes with Windows 10 and 11 and is free from the Microsoft Store
+
+## Privacy
+
+AM Keep Safe has no tracking and no analytics. Nothing about you or your PC is sent anywhere, with two exceptions, both your choice:
+
+- **Licence checks.** If you enter a Pro licence key, the app sends the key, AM Software's account number at Polar and a random label for your PC (like "AM Keep Safe PC 1A2B3C4D") to Polar, who sell the licences. It checks again about once a week.
+- **Reports you choose to send.** On the Scam help tab you can send a report to AM Software. You see the whole report first, and it only leaves your PC if you send it yourself. Card numbers are taken out of it.
+
+App updates are downloaded by winget from the places winget normally uses. Everything else, including the log, your history and your printable reports, stays on your PC.
+
+## Help and support
+
+Need a hand? Visit [amsoftware.uk/contact](https://www.amsoftware.uk/contact). AM Software is a small UK computer repair business and can look at your PC for you.
+
+Found a problem in the app? [Tell us about it](https://github.com/afzalmussa/am-keep-safe/issues) and attach the day's log file from `C:\ProgramData\AMSoftware\KeepSafe\logs`.
 
 ## For developers
 
@@ -156,21 +184,54 @@ data                      Wording, check rules and lists, as editable JSON
 assets                    Icon, logo and font
 ```
 
-To build and run the tests you need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+### Building from source
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```
 dotnet build AMKeepSafe.sln
-dotnet test AMKeepSafe.sln
 ```
-
-On Linux or macOS, run only the Core tests: `dotnet test tests/AMKeepSafe.Tests`.
 
 To make the single-file app: `dotnet publish src/AMKeepSafe -c Release -o publish`.
 
-To try it without changing anything, start it with `--dry-run`. It runs as normal but only writes to the log what it would have done.
+### Running the tests
+
+```
+dotnet test AMKeepSafe.sln
+```
+
+On Linux or macOS, run only the Core tests: `dotnet test tests/AMKeepSafe.Tests`. To get a picture of every screen from the UI tests, set `SCREENSHOT_DIR` to a folder first. The GitHub Actions run does this and keeps them as the **screenshots** artifact.
+
+The tests also check the repository itself: every piece of text people can see goes through the wording rules in `Core/Wording/WordingRules.cs` (no scare words, no promises that a PC is safe, no exclamation marks), and no safety feature may ever be marked as Pro.
+
+To test the app by hand on a real PC, follow [TESTING.md](TESTING.md).
+
+### Test mode and developer options
+
+- `--dry-run` runs everything as normal but changes nothing, only writing to the log what it would have done. A yellow banner shows it's on.
+- `--weekly-check` is what the weekly check's scheduled task runs. It shows no window unless something new is worth a look.
+- In a Debug build, setting `AMKEEPSAFE_DEV_PRO=1` turns on Pro without a key. Release builds don't contain this switch.
+
+### Setting up Pro sales with Polar
+
+The ids are already in `src/AMKeepSafe.Core/Configuration/appsettings.json`. If they ever need changing:
+
+1. In Polar, the AM Keep Safe product needs a **License Keys** benefit. On that benefit, turn on **Limit Activations** and set it to 3. The app needs this, because it activates each PC separately. Turning on **Enable user to deactivate instances via Polar** as well lets customers free a PC themselves.
+2. `checkoutUrl` is the product's checkout link. While it's empty, the **Get Pro** button is hidden.
+3. `polar.organizationId` is AM Software's organisation, from **Settings**, then **Identifiers**.
+4. `polar.benefitId` is the licence key benefit's id. It's required: every AM Software app shares the organisation, so this is what stops an AM Speed Up key working here.
+5. To try it without real money, set up the same thing on Polar's sandbox, use those ids and set `polar.sandbox` to `true` in a local build. A test fails if `sandbox` is `true`, so it can't be released that way by mistake.
+
+### Releases
+
+See [docs/releasing.md](docs/releasing.md). In short: push a tag like `v0.1.0` and the release workflow tests the code, builds `AMKeepSafe.exe` and attaches it to a GitHub Release with a SHA-256 checksum.
+
+### Contributions
+
+Thanks for your interest. Code contributions aren't being accepted at the moment, but bug reports and ideas are very welcome through [Issues](https://github.com/afzalmussa/am-keep-safe/issues).
 
 ## Licence and support
 
 AM Keep Safe is © 2026 Afzal Mussa, trading as AM Software. The source code is public under the [PolyForm Noncommercial License 1.0.0](LICENSE), and anyone, including businesses, may download and use the official releases. You may not sell it or use the code commercially. Third-party parts are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-Need help? Visit [amsoftware.uk](https://www.amsoftware.uk/contact). Found a problem? [Tell us about it](https://github.com/afzalmussa/am-keep-safe/issues).
+Need help? Visit [amsoftware.uk/contact](https://www.amsoftware.uk/contact).

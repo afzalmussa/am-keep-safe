@@ -24,10 +24,13 @@
         <Setter Property="FontSize" Value="26" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+        <!-- Lets screen reader users jump from heading to heading (H in Narrator). -->
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
     </Style>
 
     <Style x:Key="SubheadingText" TargetType="TextBlock" BasedOn="{StaticResource HeadingText}">
         <Setter Property="FontSize" Value="19" />
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
     </Style>
 
     <Style x:Key="BodyText" TargetType="TextBlock">

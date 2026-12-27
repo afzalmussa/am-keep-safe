@@ -7,24 +7,17 @@ namespace AMKeepSafe.Core.Checks.Rules;
 /// <param name="FileHistoryOn">Windows' File History is set up.</param>
 /// <param name="OneDriveFolders">Which of Desktop, Documents and Pictures OneDrive is backing up.</param>
 /// <param name="SystemRestoreOn">Null if it couldn't be told.</param>
-/// <param name="OtherAccount">
-/// Set when the app runs as a different account from the person signed in at the screen. OneDrive
-/// isn't checked then, because this account's OneDrive is the administrator's, not theirs.
-/// </param>
-public sealed record BackupFacts(bool FileHistoryOn, IReadOnlyList<string> OneDriveFolders, bool? SystemRestoreOn, PcContext? OtherAccount = null)
-{
-    public bool OneDriveChecked => OtherAccount is null;
-}
+public sealed record BackupFacts(bool FileHistoryOn, IReadOnlyList<string> OneDriveFolders, bool? SystemRestoreOn);
 
 /// <summary>
 /// "Is your stuff backed up?" Looks for the backups built into Windows: File History, OneDrive
 /// backing up the main folders, and System Restore. Other backup programs can't be seen, so the
 /// wording says so rather than claiming nothing is backed up.
-/// OneDrive belongs to one Windows account. If someone approved the administrator prompt with a
-/// different account, this account's OneDrive is theirs, so it is left out and the result says so
-/// (the same rule as the Browser check: never read another person's settings).
+/// OneDrive is set up per Windows account, so when someone approved the administrator prompt with
+/// another account, the OneDrive the app can see isn't the signed-in person's. It then doesn't count
+/// that OneDrive and says why, rather than reporting someone else's backup.
 /// </summary>
-public sealed class BackupCheck(IRegistryReader registry, IPcContextInfo? pcContext = null) : ISafetyCheck
+public sealed class BackupCheck(IRegistryReader registry, IPcContextInfo? account = null) : ISafetyCheck
 {
     public const string CheckId = "backups";
 
@@ -52,8 +45,9 @@ public sealed class BackupCheck(IRegistryReader registry, IPcContextInfo? pcCont
 
         public string ViaFileHistory { get; init; } = "File History is backing up your files.";
 
-        public string OneDriveNotCheckedNote { get; init; } =
-            "AM Keep Safe is running as {runningAs}, so it couldn't check whether OneDrive is backing up {signedIn}'s files.";
+        public string DifferentAccount { get; init; } =
+            "AM Keep Safe is running as {runningAs}, so it could only see OneDrive for that account, not for {signedIn}. " +
+            "To see whether OneDrive is backing up {signedIn}'s files, open OneDrive while {signedIn} is signed in.";
 
         public Dictionary<string, string> FolderNames { get; init; } = new()
         {
@@ -69,34 +63,28 @@ public sealed class BackupCheck(IRegistryReader registry, IPcContextInfo? pcCont
 
     public async Task<CheckOutcome> RunAsync(CheckDefinition definition, CancellationToken cancellationToken)
     {
-        var context = await ContextAsync(cancellationToken).ConfigureAwait(false);
-        return Evaluate(Read(registry, context), definition.ParametersAs<Settings>());
+        var facts = Read(registry);
+        var context = PcContext.Unknown;
+        if (account is not null)
+        {
+            try
+            {
+                context = await account.GetAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // If the account can't be told, assume it's the person's own, as before.
+            }
+        }
+
+        return Evaluate(facts, definition.ParametersAs<Settings>(), context);
     }
 
-    private async Task<PcContext> ContextAsync(CancellationToken cancellationToken)
-    {
-        if (pcContext is null)
-        {
-            return PcContext.Unknown;
-        }
-
-        try
-        {
-            return await pcContext.GetAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // Not knowing who's signed in is the same as before this was checked: read this account's OneDrive.
-            return PcContext.Unknown;
-        }
-    }
-
-    public static BackupFacts Read(IRegistryReader registry, PcContext? context = null)
+    public static BackupFacts Read(IRegistryReader registry)
     {
         var fileHistory = registry.GetValueNames(RegistryRoot.LocalMachine, FileHistoryConfigsKey).Count > 0;
-        var otherAccount = context is { IsDifferentAccount: true } ? context : null;
 
-        List<string> oneDriveRoots = otherAccount is not null ? [] : registry.GetSubKeyNames(RegistryRoot.CurrentUser, OneDriveAccountsKey)
+        var oneDriveRoots = registry.GetSubKeyNames(RegistryRoot.CurrentUser, OneDriveAccountsKey)
             .Select(account => registry.GetString(RegistryRoot.CurrentUser, $@"{OneDriveAccountsKey}\{account}", "UserFolder"))
             .Where(folder => !string.IsNullOrWhiteSpace(folder))
             .Select(folder => folder!.TrimEnd('\\') + "\\")
@@ -125,19 +113,19 @@ public sealed class BackupCheck(IRegistryReader registry, IPcContextInfo? pcCont
             };
         }
 
-        return new BackupFacts(fileHistory, backedUp, restore, otherAccount);
+        return new BackupFacts(fileHistory, backedUp, restore);
     }
 
-    public static CheckOutcome Evaluate(BackupFacts facts, Settings settings)
+    public static CheckOutcome Evaluate(BackupFacts facts, Settings settings, PcContext? context = null)
     {
-        var oneDrive = facts.OtherAccount is { } other
-            ? $"not checked (running as {other.RunningAs}, {other.SignedInUser} signed in)"
-            : facts.OneDriveFolders.Count == 0 ? "none" : string.Join(", ", facts.OneDriveFolders);
-        var detail = $"File History: {facts.FileHistoryOn}. OneDrive folders: {oneDrive}. " +
-                     $"System Restore: {facts.SystemRestoreOn?.ToString() ?? "unknown"}.";
+        var other = context is { IsDifferentAccount: true, SignedInUser: { } signedIn } ? (context.RunningAs, SignedIn: signedIn) : default;
+        var otherAccount = other != default;
+        var detail = $"File History: {facts.FileHistoryOn}. OneDrive folders: {(facts.OneDriveFolders.Count == 0 ? "none" : string.Join(", ", facts.OneDriveFolders))}. " +
+                     $"System Restore: {facts.SystemRestoreOn?.ToString() ?? "unknown"}." +
+                     (otherAccount ? $" Running as {other.RunningAs}, but {other.SignedIn} is signed in, so OneDrive wasn't counted." : "");
 
         var how = new List<string>();
-        if (facts.OneDriveFolders.Count > 0)
+        if (facts.OneDriveFolders.Count > 0 && !otherAccount)
         {
             var names = facts.OneDriveFolders.Select(f => settings.FolderNames.TryGetValue(f, out var n) ? n : f).ToList();
             how.Add(CheckCatalog.Fill(settings.ViaOneDrive, new Dictionary<string, string> { ["folders"] = FriendlyText.List(names) }));
@@ -148,24 +136,21 @@ public sealed class BackupCheck(IRegistryReader registry, IPcContextInfo? pcCont
             how.Add(settings.ViaFileHistory);
         }
 
+        var accountNote = otherAccount
+            ? " " + CheckCatalog.Fill(settings.DifferentAccount, new Dictionary<string, string> { ["runningAs"] = other.RunningAs, ["signedIn"] = other.SignedIn })
+            : "";
+        var values = new Dictionary<string, string> { ["backupHow"] = string.Join(" ", how), ["accountNote"] = accountNote };
         var filesBackedUp = how.Count > 0;
-        var values = new Dictionary<string, string>();
-        if (facts.OtherAccount is { } account)
-        {
-            values["runningAs"] = account.RunningAs;
-            values["signedIn"] = account.SignedInUser!;
-            how.Add(CheckCatalog.Fill(settings.OneDriveNotCheckedNote, values));
-        }
-
-        values["backupHow"] = string.Join(" ", how);
 
         // If System Restore couldn't be read, don't hold it against the PC.
         var restoreOn = facts.SystemRestoreOn ?? true;
 
-        // With OneDrive unchecked and no File History, the files may or may not be backed up, so
-        // don't say they aren't.
-        if (!filesBackedUp && !facts.OneDriveChecked)
+        // On another account with no File History, the person's files may or may not be backed up
+        // by their own OneDrive, so don't say they aren't.
+        if (otherAccount && !filesBackedUp)
         {
+            values["runningAs"] = other.RunningAs;
+            values["signedIn"] = other.SignedIn;
             return new CheckOutcome(restoreOn ? OneDriveNotChecked : OneDriveNotCheckedRestoreOff, values, Detail: detail);
         }
 

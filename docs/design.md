@@ -104,7 +104,7 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **The Safety check gets a "Browsers" row.** It runs the same browser check and shows one summary result, with a button that moves to the Browser check tab, where the full results are already waiting.
 
-**Not yet confirmed: the known-bad add-on list.** The seven ids in `data/extensions-known-bad.json` came from search results quoting security reports, because the reports themselves couldn't be opened from the build environment. Each is marked `"confirmed": false`. They need checking against their source reports before release. Until then the list is short on purpose: a wrong id would call an honest add-on harmful.
+**Not yet confirmed: the known-bad add-on list.** The seven ids in `data/extensions-known-bad.json` came from search results quoting security reports, because the reports themselves couldn't be opened from the build environment. Each is marked `"confirmed": false`. They need checking against their source reports before release. Until then the list is short on purpose: a wrong id would call an honest add-on harmful. (All seven were confirmed later, and the list now holds every add-on both reports name: see "After 0.1.1".)
 
 ## Phase 5: Scam help
 
@@ -120,7 +120,7 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **The Safety check's remote control apps result gains an "Open Scam help" button**, and after an app is removed on Scam help, that result is checked again.
 
-**Contacts confirmed, apart from 159.** On 27 December 2026 the National Cyber Security Centre's phishing pages confirmed Report Fraud (0300 123 2040, reportfraud.police.uk, for England, Wales and Northern Ireland), Police Scotland on 101, 7726 for scam texts and report@phishing.gov.uk for scam emails. Those contacts are marked `"checked": true`. The 159 bank line is from the phase notes: Stop Scams UK's site turns away automated requests, so it stays `"checked": false` until someone confirms it in a browser.
+**Contacts confirmed, apart from 159.** On 27 December 2026 the National Cyber Security Centre's phishing pages confirmed Report Fraud (0300 123 2040, reportfraud.police.uk, for England, Wales and Northern Ireland), Police Scotland on 101, 7726 for scam texts and report@phishing.gov.uk for scam emails. Those contacts are marked `"checked": true`. The 159 bank line is from the phase notes: Stop Scams UK's site turns away automated requests, so it stays `"checked": false` until someone confirms it in a browser. (Confirmed later the same day: see Open questions.)
 
 ## Phase 6: licensing
 
@@ -154,17 +154,29 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **Words.** All the Pro text is in `Core/Pro/ProText.cs`, so the wording tests check it with everything else.
 
-## After phase 7: OneDrive for the wrong person
+## Phase 8: documentation, accessibility and releases
 
-**Decided (27 December 2026): leave the other account's OneDrive out and say so.** When someone approves the administrator prompt with a different account, the Backups check no longer reads this account's OneDrive, because it's the administrator's, not the signed-in person's. It doesn't read the signed-in person's registry either, for the same reason as the Browser check in phase 4. File History and System Restore are still judged. With File History on, the result is as before plus a sentence saying OneDrive couldn't be checked for that person. With File History off, it can't say whether their files are backed up, so it shows `oneDriveNotChecked` (blue, for information) or `oneDriveNotCheckedRestoreOff` (amber, because System Restore is off) with the steps to check OneDrive while signed in as them. If the signed-in person can't be found, OneDrive is read as before. `PcContextInfo` now keeps its first full answer, so the two checks that need it start PowerShell once.
+**Documentation.** The README now has the full "Is it safe?" section, the SmartScreen and administrator warnings, a privacy section and the developer notes (tests, test mode, Polar set-up, releases). `TESTING.md` is the hand-test checklist for a real PC, tab by tab, with the things still to confirm. `docs/releasing.md` is the release checklist.
+
+**Accessibility.** The heading styles now mark headings for screen readers (`AutomationProperties.HeadingLevel`), so Narrator users can jump between them. New window tests check every heading is marked and every button and tick box on the Pro tab has a name. The history rows on the Pro tab are no longer separate Tab stops, since they don't do anything. High contrast themes are on the hand-test checklist rather than built in: the app uses its own colours, which pass the contrast tests, but Windows' contrast themes don't change them yet.
+
+**Releases.** Unchanged workflow: a `v*` tag tests, builds, checksums and publishes `AMKeepSafe.exe`. The README's screenshots are in `assets/screenshots`, cropped from the CI screenshots artifact.
+
+## After 0.1.0: OneDrive on the wrong account
+
+The open question from phase 4 is decided. OneDrive is set up per Windows account, so when a standard user approves the administrator prompt with another account, the app can only see the administrator's OneDrive. The Backups result now asks which account it's running as (the same check the Browser check uses, asked once per session and remembered). On a different account it doesn't count OneDrive at all, so someone else's backup can never show as the person's own, and it adds a note saying whose OneDrive it could see and how to check theirs. File History and System Restore still count, because they cover the whole PC. If the account can't be told, the result works as before.
+
+When File History is off as well, the app can't tell whether the person's files are backed up, so it doesn't say they aren't. It shows `oneDriveNotChecked` (blue, for information) instead of the amber "no file backup" result, or `oneDriveNotCheckedRestoreOff` (amber) when System Restore is off, since that part it can see.
+
+## After 0.1.1: the full known-bad add-on list
+
+The list now holds all 34 add-ons the two source reports name: GitLab's 16 and Koi Security's 18 (11 Chrome, 7 Edge). Each id and name was copied from the report itself (Koi's through eSentire's republished indicators, since Koi's post no longer opens) and checked against the downloaded page character by character. GitLab says all 16 were taken down from the Chrome Web Store and were taken over from their original developers, so there's no honest version to protect. eSentire doesn't say whether Koi's were removed, so every id was also looked up in its store on 27 December 2026: all 27 Chrome ids are gone from the Chrome Web Store and all 7 Edge ids from Microsoft Edge Add-ons. That keeps the app's wording, "removed from the store after it was found to be harmful", true for every entry. A 17th id GitLab mentions in passing isn't in its list of harmful add-ons, so it's left out.
 
 ## Open questions
 
+- **Remote tools for the wrong person.** The Remote tools check reads apps installed for everyone and for the account the app runs as. When another account approves the prompt, it misses a remote control app installed only for the signed-in person. Decide whether to say so there, as the Backups result now does.
+- **High contrast themes.** Decide whether the app should switch to Windows' own colours when a contrast theme is on.
 - **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
-
-- **OneDrive's menu names.** The steps for `oneDriveNotChecked` say Settings, Sync and backup, then Manage back up. Check those names in OneDrive on a real Windows 10 and 11 PC.
-- **Remote tools for the wrong person.** The Remote tools check reads apps installed for everyone and for the account the app runs as. When another account approves the prompt, it misses a remote control app installed only for the signed-in person. Decide whether to say so there too, as the Backups check now does.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
-- **Known-bad add-on ids** need confirming against their sources (see phase 4).
-- **The 159 bank line** needs confirming on stopscamsuk.org.uk (see phase 5).
-- **Windows 11 support dates** in `checks.json` come from Microsoft's notices as reported in October 2026, because learn.microsoft.com couldn't be reached from the build environment. Recheck them on Microsoft's release health page before release.
+- **The 159 bank line** was confirmed on 27 December 2026 on Stop Scams UK's 159 page. The page doesn't say 159 works from every phone (at launch some networks didn't carry it), so "from any UK phone" was taken out.
+- **Windows 11 support dates** in `checks.json` were checked on 27 December 2026 against Microsoft's release health and lifecycle pages. The dates already listed all matched. 26H2 and 26H1 were added. The two pages differ by a day on 26H2 Home and Pro (9 or 10 October 2028); the release health date is used. Recheck before each release.

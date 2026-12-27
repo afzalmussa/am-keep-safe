@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v0.1.0 to publish AMKeepSafe.exe as a GitHub Release.
+# Push a tag like v0.1.0, or publish a release with a new tag from the Releases page,
+# to build AMKeepSafe.exe and attach it to the GitHub Release for that tag.
 on:
   push:
     tags:
@@ -8,6 +9,11 @@ on:
 
 permissions:
   contents: write
+
+# One run per tag at a time, so two runs can't attach files to the same release at once.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -46,11 +52,21 @@ jobs:
           $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  AMKeepSafe.exe" | Out-File publish/AMKeepSafe.exe.sha256 -Encoding ascii -NoNewline
 
-      - name: Create GitHub Release
+      # A release made on the Releases page already exists by the time this runs, so the
+      # files are added to it and its notes are kept. Otherwise the release is created here.
+      - name: Create the GitHub Release or add the files to it
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $flags = @('--title', $env:TAG, '--generate-notes')
-          if ($env:VERSION.Contains('-')) { $flags += '--prerelease' }
-          gh release create $env:TAG publish/AMKeepSafe.exe publish/AMKeepSafe.exe.sha256 @flags
+          $files = @('publish/AMKeepSafe.exe', 'publish/AMKeepSafe.exe.sha256')
+          gh release view $env:TAG --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @files --clobber
+          }
+          else {
+            $flags = @('--title', $env:TAG, '--generate-notes')
+            if ($env:VERSION.Contains('-')) { $flags += '--prerelease' }
+            gh release create $env:TAG @files @flags
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Couldn't publish the release files" }

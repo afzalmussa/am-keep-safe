@@ -13,8 +13,6 @@ public static class OutcomeSamples
 {
     private static readonly DateTimeOffset Now = HealthyPc.Now;
 
-    private static readonly PcContext OtherAccount = new(false, @"PC\Admin", @"PC\Pat");
-
     private static BrowserSection Section(CheckStatus status) =>
         new(Browser.Edge, "Microsoft Edge", [new CheckResult("edge-default-search", "Search engine", "x", status, "s", [], [], [])]);
 
@@ -97,9 +95,9 @@ public static class OutcomeSamples
                 BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], false), backup),
                 BackupCheck.Evaluate(new BackupFacts(false, [], true), backup),
                 BackupCheck.Evaluate(new BackupFacts(false, [], false), backup),
-                BackupCheck.Evaluate(new BackupFacts(false, [], true, OtherAccount), backup),
-                BackupCheck.Evaluate(new BackupFacts(false, [], false, OtherAccount), backup),
-                BackupCheck.Evaluate(new BackupFacts(true, [], true, OtherAccount), backup),
+                BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], true), backup, new PcContext(false, @"PC\Admin", @"PC\Pat")),
+                BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], false), backup, new PcContext(false, @"PC\Admin", @"PC\Pat")),
+                BackupCheck.Evaluate(new BackupFacts(true, ["Documents"], true), backup, new PcContext(false, @"PC\Admin", @"PC\Pat")),
             ],
             [RemoteDesktopCheck.CheckId] = [RemoteDesktopCheck.Evaluate(1, false), RemoteDesktopCheck.Evaluate(0, false)],
             [Smb1Check.CheckId] = [Smb1Check.Evaluate(new Smb1Facts(FeatureState.Disabled, false)), Smb1Check.Evaluate(new Smb1Facts(FeatureState.Enabled, true))],
