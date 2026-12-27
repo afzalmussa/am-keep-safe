@@ -77,7 +77,7 @@ Tick each one off in test mode, then again for real.
 - [ ] On a healthy PC the headline is "No problems found in the things we checked", never "your PC is safe".
 - [ ] Nothing on this tab mentions Pro, prices or upgrading, even next to red and amber results.
 - [ ] Each result's buttons open the right Windows Settings page or web page.
-- [ ] Make a standard (not administrator) account in the VM, sign in as it and set OneDrive to back up Documents. Open AM Keep Safe and approve the prompt with the administrator account. The Backups result says it could only see OneDrive for the administrator, and doesn't count OneDrive as backing up the standard account's files.
+- [ ] Make a standard (not administrator) account in the VM, sign in as it and set OneDrive to back up Documents. Open AM Keep Safe and approve the prompt with the administrator account. The Backups result says it could only see OneDrive for the administrator, and doesn't count OneDrive as backing up the standard account's files. With File History off it's blue (for information) and says it can't tell whether the standard account's files are backed up, rather than saying they aren't. Turn System Restore off and check again: it turns amber, for System Restore.
 - [ ] In the VM, turn the firewall off for public networks, switch on Remote Desktop, and switch on SMB1 (**Turn Windows features on or off**, then **SMB 1.0/CIFS File Sharing Support**). Check again: each shows as worth a look, with a calm explanation.
 
 ### Fixes and undo

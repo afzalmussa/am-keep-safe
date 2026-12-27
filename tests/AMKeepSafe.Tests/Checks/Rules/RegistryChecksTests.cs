@@ -181,11 +181,28 @@ public class BackupCheckTests
     {
         var outcome = BackupCheck.Evaluate(new BackupFacts(false, ["Desktop", "Documents"], true), Settings, OtherAccount);
 
-        Assert.Equal(BackupCheck.NoFileBackup, outcome.Code);
+        Assert.Equal(BackupCheck.OneDriveNotChecked, outcome.Code);
         Assert.DoesNotContain("OneDrive is backing up", outcome.Values["backupHow"]);
         Assert.Contains(@"running as PC\Admin", outcome.Values["accountNote"]);
         Assert.Contains(@"not for PC\Pat", outcome.Values["accountNote"]);
         Assert.Contains("OneDrive wasn't counted", outcome.Detail);
+    }
+
+    [Theory]
+    [InlineData(true, BackupCheck.OneDriveNotChecked)]
+    [InlineData(false, BackupCheck.OneDriveNotCheckedRestoreOff)]
+    public void Without_File_History_it_doesnt_say_the_persons_files_arent_backed_up(bool restoreOn, string expected)
+    {
+        var catalog = CheckCatalog.LoadEmbedded();
+        var outcome = BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], restoreOn), Settings, OtherAccount);
+
+        var shown = catalog.Render(catalog[BackupCheck.CheckId], outcome);
+
+        Assert.Equal(expected, outcome.Code);
+        Assert.Equal(restoreOn ? CheckStatus.Info : CheckStatus.Attention, shown.Status);
+        Assert.Contains(@"can't tell whether PC\Pat's files are backed up", shown.Summary);
+        Assert.DoesNotContain("We couldn't see File History or OneDrive", shown.Summary);
+        Assert.Contains(shown.HowToFix, step => step.Contains(@"open OneDrive while PC\Pat is signed in", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -202,12 +219,12 @@ public class BackupCheckTests
     public void The_note_reads_as_part_of_the_shown_summary()
     {
         var catalog = CheckCatalog.LoadEmbedded();
-        var outcome = BackupCheck.Evaluate(new BackupFacts(false, ["Documents"], true), Settings, OtherAccount);
+        var outcome = BackupCheck.Evaluate(new BackupFacts(true, ["Documents"], true), Settings, OtherAccount);
 
         var summary = catalog.Render(catalog[BackupCheck.CheckId], outcome).Summary;
 
         Assert.EndsWith(@"open OneDrive while PC\Pat is signed in.", summary);
-        Assert.Contains("you can ignore this. AM Keep Safe is running as", summary);
+        Assert.Contains("causes trouble. AM Keep Safe is running as", summary);
     }
 
     [Fact]
@@ -221,8 +238,8 @@ public class BackupCheckTests
         var own = await new BackupCheck(registry, new FakePcContext(SameAccount)).RunAsync(definition, CancellationToken.None);
         var other = await new BackupCheck(registry, new FakePcContext(OtherAccount)).RunAsync(definition, CancellationToken.None);
 
-        Assert.Equal(BackupCheck.NothingOn, other.Code);
-        Assert.NotEqual(BackupCheck.NothingOn, own.Code);
+        Assert.Equal(BackupCheck.OneDriveNotCheckedRestoreOff, other.Code);
+        Assert.Equal(BackupCheck.RestoreOff, own.Code);
     }
 
     [Fact]

@@ -430,6 +430,25 @@
             { "label": "Open backup settings", "settingsPage": "backup" },
             { "label": "Open System Restore settings", "settingsPage": "systemProtection" }
           ]
+        },
+        // Running as another account with File History off: OneDrive couldn't be checked, so the
+        // files may or may not be backed up. Information, not a warning, unless System Restore is off.
+        "oneDriveNotChecked": {
+          "status": "info",
+          "summary": "AM Keep Safe is running as {runningAs}, so it could only see OneDrive for that account, not for {signedIn}. File History is off, so we can't tell whether {signedIn}'s files are backed up. System Restore is on, so Windows can be wound back if an update or app causes trouble.",
+          "howToFix": [
+            "To see whether OneDrive is backing up {signedIn}'s files, open OneDrive while {signedIn} is signed in.",
+            "If {signedIn} backs up another way, such as to an external drive, you can ignore this."
+          ]
+        },
+        "oneDriveNotCheckedRestoreOff": {
+          "status": "attention",
+          "summary": "AM Keep Safe is running as {runningAs}, so it could only see OneDrive for that account, not for {signedIn}. File History is off, so we can't tell whether {signedIn}'s files are backed up. System Restore is off too. It lets Windows be wound back if an update or app causes trouble, without touching your files.",
+          "howToFix": [
+            "For System Restore, click \"Open System Restore settings\" below, select the drive marked (System), click \"Configure\" and choose \"Turn on system protection\".",
+            "To see whether OneDrive is backing up {signedIn}'s files, open OneDrive while {signedIn} is signed in."
+          ],
+          "actions": [ { "label": "Open System Restore settings", "settingsPage": "systemProtection" } ]
         }
       }
     },

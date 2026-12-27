@@ -166,12 +166,15 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 The open question from phase 4 is decided. OneDrive is set up per Windows account, so when a standard user approves the administrator prompt with another account, the app can only see the administrator's OneDrive. The Backups result now asks which account it's running as (the same check the Browser check uses, asked once per session and remembered). On a different account it doesn't count OneDrive at all, so someone else's backup can never show as the person's own, and it adds a note saying whose OneDrive it could see and how to check theirs. File History and System Restore still count, because they cover the whole PC. If the account can't be told, the result works as before.
 
+When File History is off as well, the app can't tell whether the person's files are backed up, so it doesn't say they aren't. It shows `oneDriveNotChecked` (blue, for information) instead of the amber "no file backup" result, or `oneDriveNotCheckedRestoreOff` (amber) when System Restore is off, since that part it can see.
+
 ## After 0.1.1: the full known-bad add-on list
 
 The list now holds all 34 add-ons the two source reports name: GitLab's 16 and Koi Security's 18 (11 Chrome, 7 Edge). Each id and name was copied from the report itself (Koi's through eSentire's republished indicators, since Koi's post no longer opens) and checked against the downloaded page character by character. GitLab says all 16 were taken down from the Chrome Web Store and were taken over from their original developers, so there's no honest version to protect. eSentire doesn't say whether Koi's were removed, so every id was also looked up in its store on 27 December 2026: all 27 Chrome ids are gone from the Chrome Web Store and all 7 Edge ids from Microsoft Edge Add-ons. That keeps the app's wording, "removed from the store after it was found to be harmful", true for every entry. A 17th id GitLab mentions in passing isn't in its list of harmful add-ons, so it's left out.
 
 ## Open questions
 
+- **Remote tools for the wrong person.** The Remote tools check reads apps installed for everyone and for the account the app runs as. When another account approves the prompt, it misses a remote control app installed only for the signed-in person. Decide whether to say so there, as the Backups result now does.
 - **High contrast themes.** Decide whether the app should switch to Windows' own colours when a contrast theme is on.
 - **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
