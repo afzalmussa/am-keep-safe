@@ -85,11 +85,12 @@ public partial class App : Application
         var browserLocations = BrowserLocations.ForCurrentUser();
         var browserPolicies = new BrowserPolicyReader(registry, browserLocations);
         var browserText = BrowserText.LoadEmbedded();
+        var account = new RememberedPcContext(new PcContextInfo(powerShell));
         var browsers = new BrowserCheckRunner(
             new ChromiumReader(browserLocations),
             new FirefoxReader(browserLocations),
             browserPolicies,
-            new PcContextInfo(powerShell),
+            account,
             SearchEngineList.LoadEmbedded(),
             KnownBadExtensionList.LoadEmbedded(),
             browserText,
@@ -108,7 +109,8 @@ public partial class App : Application
             new Smb1Info(powerShell),
             remoteTools,
             TimeProvider.System,
-            browsers));
+            browsers,
+            account));
         var catalog = CheckCatalog.LoadEmbedded();
 
         // Everything that changes the PC goes through the fix runner: preview, record, back up, change, check, log.

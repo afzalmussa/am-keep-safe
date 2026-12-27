@@ -16,7 +16,8 @@ public sealed record CheckSources(
     ISmb1Info Smb1,
     RemoteToolList RemoteTools,
     TimeProvider Time,
-    BrowserCheckRunner? Browsers = null);
+    BrowserCheckRunner? Browsers = null,
+    IPcContextInfo? Account = null);
 
 public static class SafetyCheckSet
 {
@@ -29,7 +30,7 @@ public static class SafetyCheckSet
         new FirewallCheck(sources.Firewall),
         new UacCheck(sources.Registry),
         new EncryptionCheck(sources.Encryption),
-        new BackupCheck(sources.Registry),
+        new BackupCheck(sources.Registry, sources.Account),
         new RemoteDesktopCheck(sources.Registry),
         new Smb1Check(sources.Smb1),
         new RemoteToolsCheck(sources.RemoteTools, sources.Registry, sources.Processes),
