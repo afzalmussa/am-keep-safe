@@ -104,7 +104,7 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **The Safety check gets a "Browsers" row.** It runs the same browser check and shows one summary result, with a button that moves to the Browser check tab, where the full results are already waiting.
 
-**Not yet confirmed: the known-bad add-on list.** The seven ids in `data/extensions-known-bad.json` came from search results quoting security reports, because the reports themselves couldn't be opened from the build environment. Each is marked `"confirmed": false`. They need checking against their source reports before release. Until then the list is short on purpose: a wrong id would call an honest add-on harmful.
+**Not yet confirmed: the known-bad add-on list.** The seven ids in `data/extensions-known-bad.json` came from search results quoting security reports, because the reports themselves couldn't be opened from the build environment. Each is marked `"confirmed": false`. They need checking against their source reports before release. Until then the list is short on purpose: a wrong id would call an honest add-on harmful. (All seven were confirmed later: see Open questions.)
 
 ## Phase 5: Scam help
 
@@ -120,7 +120,7 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **The Safety check's remote control apps result gains an "Open Scam help" button**, and after an app is removed on Scam help, that result is checked again.
 
-**Contacts confirmed, apart from 159.** On 27 December 2026 the National Cyber Security Centre's phishing pages confirmed Report Fraud (0300 123 2040, reportfraud.police.uk, for England, Wales and Northern Ireland), Police Scotland on 101, 7726 for scam texts and report@phishing.gov.uk for scam emails. Those contacts are marked `"checked": true`. The 159 bank line is from the phase notes: Stop Scams UK's site turns away automated requests, so it stays `"checked": false` until someone confirms it in a browser.
+**Contacts confirmed, apart from 159.** On 27 December 2026 the National Cyber Security Centre's phishing pages confirmed Report Fraud (0300 123 2040, reportfraud.police.uk, for England, Wales and Northern Ireland), Police Scotland on 101, 7726 for scam texts and report@phishing.gov.uk for scam emails. Those contacts are marked `"checked": true`. The 159 bank line is from the phase notes: Stop Scams UK's site turns away automated requests, so it stays `"checked": false` until someone confirms it in a browser. (Confirmed later the same day: see Open questions.)
 
 ## Phase 6: licensing
 
@@ -165,9 +165,7 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 ## Open questions
 
 - **High contrast themes.** Decide whether the app should switch to Windows' own colours when a contrast theme is on.
-
 - **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
-
 - **OneDrive folders for the wrong person.** The Browser check now says when it's checking a different account (see phase 4). The Safety check's OneDrive backup result doesn't yet, so on a PC where a standard user approves the prompt with another account it reads the administrator's OneDrive. Decide in a later phase whether to add the same note there.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
 - **Known-bad add-on ids** were confirmed on 27 December 2026. The five GitLab ids match GitLab's own report. Koi Security's RedDirection post no longer opens (it redirects elsewhere), so the two Koi ids were checked against Koi's indicators as republished by eSentire, and one of them on Koi's own Koidex page. Both reports name more add-ons than the list holds (GitLab 16, Koi 18); adding the rest is a separate decision.
