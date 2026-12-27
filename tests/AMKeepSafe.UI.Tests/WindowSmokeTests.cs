@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Configuration;
@@ -550,6 +551,37 @@ public class WindowSmokeTests
         var labels = FindAll<Button>(window).Where(IsVisibleInTree).Select(b => b.Content as string).ToList();
         Assert.DoesNotContain("Fix everything recommended", labels);
         Assert.Contains("Your licence", labels);
+        window.Close();
+    });
+
+    [Fact]
+    public Task Headings_are_marked_so_screen_readers_can_jump_between_them() => WpfHost.RunAsync(async () =>
+    {
+        var window = new MainWindow { DataContext = await ProMainAsync(pro: true) };
+        LayOut((FrameworkElement)window.Content);
+
+        var heading = (Style)Application.Current.FindResource("HeadingText");
+        var subheading = (Style)Application.Current.FindResource("SubheadingText");
+        var headings = FindAll<TextBlock>(window).Where(t => t.Style == heading || t.Style == subheading).ToList();
+
+        Assert.NotEmpty(headings);
+        Assert.All(headings, t => Assert.NotEqual(AutomationHeadingLevel.None, AutomationProperties.GetHeadingLevel(t)));
+        window.Close();
+    });
+
+    [Fact]
+    public Task Every_button_and_tick_box_on_the_Pro_tab_has_a_name() => WpfHost.RunAsync(async () =>
+    {
+        var window = new MainWindow { DataContext = await ProMainAsync(pro: true) };
+        LayOut((FrameworkElement)window.Content);
+
+        var controls = FindAll<ButtonBase>(window).Where(IsVisibleInTree).ToList();
+        Assert.Contains(controls, c => c is CheckBox);
+        Assert.All(controls, c => Assert.False(
+            c.Content is not string text || string.IsNullOrWhiteSpace(text)
+                ? string.IsNullOrWhiteSpace(AutomationProperties.GetName(c))
+                : false,
+            $"A {c.GetType().Name} has no text and no AutomationProperties.Name"));
         window.Close();
     });
 

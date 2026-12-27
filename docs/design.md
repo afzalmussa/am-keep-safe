@@ -154,7 +154,17 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **Words.** All the Pro text is in `Core/Pro/ProText.cs`, so the wording tests check it with everything else.
 
+## Phase 8: documentation, accessibility and releases
+
+**Documentation.** The README now has the full "Is it safe?" section, the SmartScreen and administrator warnings, a privacy section and the developer notes (tests, test mode, Polar set-up, releases). `TESTING.md` is the hand-test checklist for a real PC, tab by tab, with the things still to confirm. `docs/releasing.md` is the release checklist.
+
+**Accessibility.** The heading styles now mark headings for screen readers (`AutomationProperties.HeadingLevel`), so Narrator users can jump between them. New window tests check every heading is marked and every button and tick box on the Pro tab has a name. The history rows on the Pro tab are no longer separate Tab stops, since they don't do anything. High contrast themes are on the hand-test checklist rather than built in: the app uses its own colours, which pass the contrast tests, but Windows' contrast themes don't change them yet.
+
+**Releases.** Unchanged workflow: a `v*` tag tests, builds, checksums and publishes `AMKeepSafe.exe`. The "Still being built" note in the README is removed as part of the first release, along with adding the screenshots, so the README never points at a download that doesn't exist.
+
 ## Open questions
+
+- **High contrast themes.** Decide whether the app should switch to Windows' own colours when a contrast theme is on.
 
 - **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
 
