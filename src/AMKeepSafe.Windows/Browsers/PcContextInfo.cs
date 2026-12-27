@@ -22,10 +22,29 @@ public sealed class PcContextInfo(IPowerShellRunner powerShell) : IPcContextInfo
         $result | ConvertTo-Json -Compress
         """;
 
+    private PcContext? _known;
+
+    /// <summary>
+    /// The answer doesn't change while the app runs, so after the first success it's reused rather
+    /// than starting PowerShell again for each check that asks.
+    /// </summary>
     public async Task<PcContext> GetAsync(CancellationToken cancellationToken)
     {
+        if (_known is { } known)
+        {
+            return known;
+        }
+
         using var identity = WindowsIdentity.GetCurrent();
         var json = await PowerShellJson.RunAsync(powerShell, Script, "Checking whether this is a work or school PC", TimeSpan.FromMinutes(1), cancellationToken).ConfigureAwait(false);
-        return FactParsers.PcContext(json, identity.Name);
+        var context = FactParsers.PcContext(json, identity.Name);
+
+        // Only keep a full answer, so a slow or failed first try gets another go next time.
+        if (!string.IsNullOrWhiteSpace(context.SignedInUser))
+        {
+            _known = context;
+        }
+
+        return context;
     }
 }

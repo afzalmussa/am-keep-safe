@@ -154,11 +154,16 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **Words.** All the Pro text is in `Core/Pro/ProText.cs`, so the wording tests check it with everything else.
 
+## After phase 7: OneDrive for the wrong person
+
+**Decided (27 December 2026): leave the other account's OneDrive out and say so.** When someone approves the administrator prompt with a different account, the Backups check no longer reads this account's OneDrive, because it's the administrator's, not the signed-in person's. It doesn't read the signed-in person's registry either, for the same reason as the Browser check in phase 4. File History and System Restore are still judged. With File History on, the result is as before plus a sentence saying OneDrive couldn't be checked for that person. With File History off, it can't say whether their files are backed up, so it shows `oneDriveNotChecked` (blue, for information) or `oneDriveNotCheckedRestoreOff` (amber, because System Restore is off) with the steps to check OneDrive while signed in as them. If the signed-in person can't be found, OneDrive is read as before. `PcContextInfo` now keeps its first full answer, so the two checks that need it start PowerShell once.
+
 ## Open questions
 
 - **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
 
-- **OneDrive folders for the wrong person.** The Browser check now says when it's checking a different account (see phase 4). The Safety check's OneDrive backup result doesn't yet, so on a PC where a standard user approves the prompt with another account it reads the administrator's OneDrive. Decide in a later phase whether to add the same note there.
+- **OneDrive's menu names.** The steps for `oneDriveNotChecked` say Settings, Sync and backup, then Manage back up. Check those names in OneDrive on a real Windows 10 and 11 PC.
+- **Remote tools for the wrong person.** The Remote tools check reads apps installed for everyone and for the account the app runs as. When another account approves the prompt, it misses a remote control app installed only for the signed-in person. Decide whether to say so there too, as the Backups check now does.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
 - **Known-bad add-on ids** need confirming against their sources (see phase 4).
 - **The 159 bank line** needs confirming on stopscamsuk.org.uk (see phase 5).

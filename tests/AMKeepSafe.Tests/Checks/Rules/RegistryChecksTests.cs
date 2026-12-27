@@ -1,3 +1,4 @@
+using AMKeepSafe.Core.Browsers;
 using AMKeepSafe.Core.Checks;
 using AMKeepSafe.Core.Checks.Rules;
 using AMKeepSafe.Core.Platform;
@@ -161,5 +162,80 @@ public class BackupCheckTests
         var outcome = BackupCheck.Evaluate(new BackupFacts(true, ["Desktop", "Documents"], true), Settings);
 
         Assert.Equal("OneDrive is backing up your Desktop and Documents folders. File History is backing up your files.", outcome.Values["backupHow"]);
+    }
+
+    private static readonly PcContext AdminApproved = new(false, @"PC\Admin", @"PC\Pat");
+
+    private static FakeRegistry AdminWithOneDrive() => new FakeRegistry()
+        .Set(RegistryRoot.CurrentUser, $@"{Accounts}\Personal", "UserFolder", @"C:\Users\Admin\OneDrive")
+        .Set(RegistryRoot.CurrentUser, ShellFolders, "Desktop", @"C:\Users\Admin\OneDrive\Desktop")
+        .Set(RegistryRoot.LocalMachine, RestoreClients, RestoreClient, new[] { @"\\?\Volume{abc}\:" });
+
+    [Fact]
+    public void Leaves_out_OneDrive_when_another_account_approved_the_prompt()
+    {
+        var facts = BackupCheck.Read(AdminWithOneDrive(), AdminApproved);
+
+        Assert.Empty(facts.OneDriveFolders);
+        Assert.False(facts.OneDriveChecked);
+    }
+
+    [Theory]
+    [InlineData(@"PC\Pat")]
+    [InlineData(null)]
+    public void Reads_OneDrive_as_before_when_its_the_same_account_or_nobody_can_tell(string? signedIn)
+    {
+        var facts = BackupCheck.Read(AdminWithOneDrive(), new PcContext(false, @"PC\Pat", signedIn));
+
+        Assert.Equal(["Desktop"], facts.OneDriveFolders);
+        Assert.True(facts.OneDriveChecked);
+    }
+
+    [Theory]
+    [InlineData(true, BackupCheck.OneDriveNotChecked)]
+    [InlineData(false, BackupCheck.OneDriveNotCheckedRestoreOff)]
+    public void Doesnt_say_files_arent_backed_up_when_OneDrive_couldnt_be_checked(bool restoreOn, string expected)
+    {
+        var outcome = BackupCheck.Evaluate(new BackupFacts(false, [], restoreOn, AdminApproved), Settings);
+
+        Assert.Equal(expected, outcome.Code);
+        Assert.Equal(@"PC\Admin", outcome.Values["runningAs"]);
+        Assert.Equal(@"PC\Pat", outcome.Values["signedIn"]);
+    }
+
+    [Fact]
+    public void Says_OneDrive_wasnt_checked_alongside_File_History()
+    {
+        var outcome = BackupCheck.Evaluate(new BackupFacts(true, [], true, AdminApproved), Settings);
+
+        Assert.Equal(BackupCheck.AllOn, outcome.Code);
+        Assert.Equal(
+            @"File History is backing up your files. AM Keep Safe is running as PC\Admin, so it couldn't check whether OneDrive is backing up PC\Pat's files.",
+            outcome.Values["backupHow"]);
+    }
+
+    [Fact]
+    public async Task Never_reports_the_admins_OneDrive_as_the_signed_in_persons()
+    {
+        var check = new BackupCheck(AdminWithOneDrive(), new FakePcContext(AdminApproved));
+
+        var outcome = await check.RunAsync(CheckCatalog.LoadEmbedded()[BackupCheck.CheckId], CancellationToken.None);
+
+        Assert.Equal(BackupCheck.OneDriveNotChecked, outcome.Code);
+    }
+
+    [Fact]
+    public async Task Falls_back_to_this_accounts_OneDrive_if_the_signed_in_person_cant_be_found()
+    {
+        var check = new BackupCheck(AdminWithOneDrive(), new ThrowingPcContext());
+
+        var outcome = await check.RunAsync(CheckCatalog.LoadEmbedded()[BackupCheck.CheckId], CancellationToken.None);
+
+        Assert.Equal(BackupCheck.AllOn, outcome.Code);
+    }
+
+    private sealed class ThrowingPcContext : IPcContextInfo
+    {
+        public Task<PcContext> GetAsync(CancellationToken cancellationToken) => throw new InvalidOperationException("PowerShell failed");
     }
 }
