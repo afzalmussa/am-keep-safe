@@ -43,6 +43,12 @@
     <SolidColorBrush x:Key="StatusInfoBackgroundBrush" Color="#E8EEF8" />
     <SolidColorBrush x:Key="StatusUnknownBrush" Color="#4A4C66" />
     <SolidColorBrush x:Key="StatusUnknownBackgroundBrush" Color="#EEEFF5" />
+    <!-- The tick, ! or ? inside a result's coloured shape. -->
+    <SolidColorBrush x:Key="StatusSymbolBrush" Color="#FFFFFF" />
+
+    <!-- Behind the header logo. Nothing is needed on the dark header; high contrast gives the white
+         logo a dark tile so it can't disappear on a light contrast theme. -->
+    <SolidColorBrush x:Key="LogoTileBrush" Color="Transparent" />
 
     <!-- Fonts. JetBrains Mono is bundled under the SIL Open Font Licence; Segoe UI is the fallback. -->
     <FontFamily x:Key="BodyFont">Segoe UI</FontFamily>

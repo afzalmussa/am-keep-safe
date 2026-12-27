@@ -158,7 +158,7 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **Documentation.** The README now has the full "Is it safe?" section, the SmartScreen and administrator warnings, a privacy section and the developer notes (tests, test mode, Polar set-up, releases). `TESTING.md` is the hand-test checklist for a real PC, tab by tab, with the things still to confirm. `docs/releasing.md` is the release checklist.
 
-**Accessibility.** The heading styles now mark headings for screen readers (`AutomationProperties.HeadingLevel`), so Narrator users can jump between them. New window tests check every heading is marked and every button and tick box on the Pro tab has a name. The history rows on the Pro tab are no longer separate Tab stops, since they don't do anything. High contrast themes are on the hand-test checklist rather than built in: the app uses its own colours, which pass the contrast tests, but Windows' contrast themes don't change them yet.
+**Accessibility.** The heading styles now mark headings for screen readers (`AutomationProperties.HeadingLevel`), so Narrator users can jump between them. New window tests check every heading is marked and every button and tick box on the Pro tab has a name. The history rows on the Pro tab are no longer separate Tab stops, since they don't do anything. High contrast themes were left for later (see "After 0.1.2").
 
 **Releases.** Unchanged workflow: a `v*` tag tests, builds, checksums and publishes `AMKeepSafe.exe`. The README's screenshots are in `assets/screenshots`, cropped from the CI screenshots artifact.
 
@@ -172,10 +172,15 @@ When File History is off as well, the app can't tell whether the person's files 
 
 The list now holds all 34 add-ons the two source reports name: GitLab's 16 and Koi Security's 18 (11 Chrome, 7 Edge). Each id and name was copied from the report itself (Koi's through eSentire's republished indicators, since Koi's post no longer opens) and checked against the downloaded page character by character. GitLab says all 16 were taken down from the Chrome Web Store and were taken over from their original developers, so there's no honest version to protect. eSentire doesn't say whether Koi's were removed, so every id was also looked up in its store on 27 December 2026: all 27 Chrome ids are gone from the Chrome Web Store and all 7 Edge ids from Microsoft Edge Add-ons. That keeps the app's wording, "removed from the store after it was found to be harmful", true for every entry. A 17th id GitLab mentions in passing isn't in its list of harmful add-ons, so it's left out.
 
+## After 0.1.2: Windows contrast themes
+
+When a Windows contrast theme is on, the app now uses the theme's own colours instead of the brand's. `Theme/HighContrast.xaml` gives every brush in `Theme/Colors.xaml` one of Windows' system colours, and `AppTheme` swaps it in at startup, before any window opens (the styles look their colours up once, so the swap can't happen later). The brand's mint and dark pair become the theme's Highlight and HighlightText, so main buttons, the chosen tab and ticked boxes still stand out; everything else becomes Window, WindowText, HotTrack for links and GrayText for disabled text. The white header logo sits on a small dark tile of its own so it can't disappear on a light theme, and the symbol inside each result's shape gets its own brush instead of a fixed white.
+
+`HighContrastThemeTests` reads both files and checks that every brush has a contrast colour and that every text colour the app puts on a background becomes a pair Windows designs to be readable. A window test checks that the swap reaches the styles themselves. A theme turned on or off while the app is open is logged and used the next time it opens.
+
 ## Open questions
 
 - **Remote tools for the wrong person.** The Remote tools check reads apps installed for everyone and for the account the app runs as. When another account approves the prompt, it misses a remote control app installed only for the signed-in person. Decide whether to say so there, as the Backups result now does.
-- **High contrast themes.** Decide whether the app should switch to Windows' own colours when a contrast theme is on.
 - **winget output on a real PC.** The table reader is tested against sample output. Check it against `winget upgrade` on a real Windows 10 and 11 PC, including one with an app whose name is long enough to be cut short.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
 - **The 159 bank line** was confirmed on 27 December 2026 on Stop Scams UK's 159 page. The page doesn't say 159 works from every phone (at launch some networks didn't carry it), so "from any UK phone" was taken out.

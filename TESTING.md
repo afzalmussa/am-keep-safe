@@ -136,7 +136,8 @@ Test the live store only with a 100% discount code, never a real card, and switc
 - [ ] On a small laptop screen (1366 x 768), the main window fits on screen at both settings.
 - [ ] Every button and tick box can be reached with the Tab key and has a visible focus outline. Enter never confirms a preview by accident.
 - [ ] With Narrator on (Ctrl, Windows key and Enter), each tab's headings can be reached with H, and buttons read their names. Results read their status in words, not just by colour.
-- [ ] With a high contrast theme on (**Settings > Accessibility > Contrast themes**), text and buttons are still readable.
+- [ ] Turn on a contrast theme (**Settings > Accessibility > Contrast themes**), try both a dark one (such as Night sky) and a light one (Desert), then open AM Keep Safe. Every window uses the theme's colours: text, links, buttons, the chosen tab, ticked boxes and result cards. The logo keeps its small dark tile and is still visible. Results are still told apart by their shapes and words.
+- [ ] Turn a contrast theme on or off while the app is open. Nothing breaks, and the log says the change will apply next time. Close and reopen: the new colours are used.
 
 ### The log
 
