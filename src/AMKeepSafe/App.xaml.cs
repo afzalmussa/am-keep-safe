@@ -41,6 +41,17 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
+        // Before any window opens, so every colour comes from the right file.
+        var highContrast = SystemParameters.HighContrast;
+        if (highContrast && !AppTheme.UseHighContrast(Resources))
+        {
+            _log.Warning("A contrast theme is on, but the contrast colours couldn't be found, so the usual colours are used.");
+        }
+
+        var log = _log;
+        AppTheme.WatchForChanges(on => log.Info(
+            $"A contrast theme was turned {(on ? "on" : "off")}. AM Keep Safe will use it the next time it opens."));
+
         _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceName, out var isFirstInstance);
         if (!isFirstInstance && options.WeeklyCheck)
         {
@@ -68,7 +79,8 @@ public partial class App : Application
         var systemInfo = new WindowsSystemInfo();
         _log.Info($"{AppInfo.ProductName} {AppInfo.Version} started on {systemInfo.WindowsDescription}. " +
                   $"Administrator: {(systemInfo.IsRunningAsAdministrator ? "yes" : "no")}. " +
-                  $"Dry run: {(options.DryRun ? "yes, no changes will be made" : "no")}.");
+                  $"Dry run: {(options.DryRun ? "yes, no changes will be made" : "no")}. " +
+                  $"Contrast theme: {(highContrast ? "on" : "off")}.");
         if (options.UnknownArguments.Count > 0)
         {
             _log.Warning($"Ignored unrecognised command-line arguments: {string.Join(' ', options.UnknownArguments)}");

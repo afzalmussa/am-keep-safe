@@ -587,6 +587,36 @@ public class WindowSmokeTests
         window.Close();
     });
 
+    [Fact]
+    public void A_contrast_theme_swaps_every_colour_in_the_styles_for_the_themes_own()
+    {
+        WpfHost.Run(() =>
+        {
+            static ResourceDictionary FreshTheme() =>
+                new() { Source = new Uri("/AMKeepSafe;component/Theme/Controls.xaml", UriKind.Relative) };
+
+            var usual = FreshTheme();
+            var contrast = FreshTheme();
+            Assert.True(AppTheme.UseHighContrast(contrast));
+
+            // Applies the style to a real control and reads the colour back, as a window would.
+            static object Styled<T>(ResourceDictionary theme, string style, DependencyProperty property) where T : FrameworkElement, new() =>
+                new T { Style = (Style)theme[style] }.GetValue(property);
+
+            Assert.Equal(Colors.White, ((SolidColorBrush)usual["SurfaceBrush"]).Color);
+            Assert.Same(SystemColors.WindowBrush, contrast["SurfaceBrush"]);
+            Assert.Same(SystemColors.WindowTextBrush, contrast["TextBrush"]);
+            Assert.Same(SystemColors.HighlightBrush, Styled<Button>(contrast, "PrimaryButton", Control.BackgroundProperty));
+            Assert.Same(SystemColors.HighlightTextBrush, Styled<Button>(contrast, "PrimaryButton", Control.ForegroundProperty));
+            Assert.Same(SystemColors.WindowTextBrush, Styled<TextBlock>(contrast, "BodyText", TextBlock.ForegroundProperty));
+            Assert.Same(SystemColors.HotTrackBrush, Styled<Button>(contrast, "LinkButton", Control.ForegroundProperty));
+            Assert.Equal(Color.FromRgb(0x34, 0xD3, 0x99), ((SolidColorBrush)Styled<Button>(usual, "PrimaryButton", Control.BackgroundProperty)).Color);
+
+            // Fonts aren't colours, so they still come from the usual file.
+            Assert.NotNull(contrast["HeadingFont"]);
+        });
+    }
+
     private static IEnumerable<T> FindVisual<T>(DependencyObject root) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
