@@ -27,6 +27,8 @@ public static class LicenceText
             "That licence key is already being used on as many PCs as it allows. On a PC you no longer use, open AM Keep Safe, click \"Enter licence key\" and then \"Remove this PC\". Then try again here.",
         LicenceOutcome.WrongProduct => "That's a licence key for a different product. Please use the key from your AM Keep Safe Pro receipt.",
         LicenceOutcome.NoAnswer => "AM Keep Safe couldn't reach the licence server. Check your internet connection and try again.",
+        LicenceOutcome.NotSetUp =>
+            "AM Keep Safe couldn't check licence keys because of a problem on our side, not with your key. Please get in touch and we'll sort it out.",
         _ => "Something went wrong. Please try again.",
     };
 
@@ -56,10 +58,11 @@ public static class LicenceText
         _ => "",
     };
 
-    /// <summary>For example "Used on 2 of 3 PCs."</summary>
+    /// <summary>For example "Used on 2 of 3 PCs.", or "Can be used on up to 3 PCs." when the seller doesn't say how many are in use.</summary>
     public static string? Activations(StoredLicence? licence) => licence switch
     {
         { ActivationLimit: > 0 and var limit, ActivationUsage: { } usage } => $"Used on {usage} of {limit} PC{(limit == 1 ? "" : "s")}.",
+        { ActivationLimit: > 0 and var limit } => $"Can be used on up to {limit} PC{(limit == 1 ? "" : "s")}.",
         _ => null,
     };
 

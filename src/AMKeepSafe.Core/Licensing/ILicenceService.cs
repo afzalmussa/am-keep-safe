@@ -22,12 +22,18 @@ public enum LicenceOutcome
 
     /// <summary>Couldn't get an answer: no internet, the server was busy, and so on. Never a reason to remove Pro.</summary>
     NoAnswer,
+
+    /// <summary>
+    /// The seller couldn't check the key because of how this build or the product is set up, for
+    /// example no organisation id yet. A problem on AM Software's side, so never a reason to remove Pro.
+    /// </summary>
+    NotSetUp,
 }
 
 /// <summary>What the licence server said, plus the details worth keeping.</summary>
 public sealed record LicenceResponse(LicenceOutcome Outcome, string? ServerMessage = null, LicenceInfo? Info = null)
 {
-    public bool GotAnAnswer => Outcome != LicenceOutcome.NoAnswer;
+    public bool GotAnAnswer => Outcome is not (LicenceOutcome.NoAnswer or LicenceOutcome.NotSetUp);
 }
 
 public sealed record LicenceInfo
@@ -44,8 +50,8 @@ public sealed record LicenceInfo
 }
 
 /// <summary>
-/// Talks to whoever sells the licences. Lemon Squeezy today; another seller, such as Paddle, can be
-/// added by writing another class with this interface, without touching the rest of the app.
+/// Talks to whoever sells the licences. Polar today; another seller can be added by writing another
+/// class with this interface, without touching the rest of the app.
 /// </summary>
 public interface ILicenceService
 {

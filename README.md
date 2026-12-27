@@ -107,7 +107,7 @@ Every safety feature is free and always will be.
 
 **Pro licence terms:** buy once, works on 3 PCs, never expires. Moving to a new PC? Use "Remove this PC" on the old one to free up a space.
 
-To switch on Pro, click **Enter licence key** at the top of the window and paste the key from your receipt email. AM Keep Safe checks the key online once a week. If it can't reach the licence server, for example with no internet, Pro keeps working for 30 days from the last good check. Checking sends only the key and a random label for the PC to Lemon Squeezy, who sell the licences. The licence is saved encrypted in `%ProgramData%\AMSoftware\KeepSafe\licence.dat`, so a copied file doesn't work on another PC. Every safety feature works the same with or without a key.
+To switch on Pro, click **Enter licence key** at the top of the window and paste the key from your receipt email. AM Keep Safe checks the key online once a week. If it can't reach the licence server, for example with no internet, Pro keeps working for 30 days from the last good check. Checking sends only the key, AM Software's account number at Polar and a random label for the PC to Polar, who sell the licences. The licence is saved encrypted in `%ProgramData%\AMSoftware\KeepSafe\licence.dat`, so a copied file doesn't work on another PC. Every safety feature works the same with or without a key.
 
 ## Undoing changes
 

@@ -37,7 +37,7 @@ public sealed record LicenceResult(bool Succeeded, string Message);
 /// <summary>
 /// Looks after the licence on this PC. The rules:
 /// <list type="bullet">
-/// <item>The key is activated once per PC. After that it's only checked, because Lemon Squeezy counts every activation as another PC.</item>
+/// <item>The key is activated once per PC. After that it's only checked, because Polar counts every activation as another PC.</item>
 /// <item>It's checked online every 7 days.</item>
 /// <item>If a check can't get an answer, Pro keeps working for 30 days from the last good check.</item>
 /// <item>Only a clear answer from the seller (expired, switched off, not found) ends Pro straight away.</item>
@@ -186,8 +186,9 @@ public sealed class LicenceManager
                 ExpiresAt = response.Info?.ExpiresAt ?? licence.ExpiresAt,
             },
 
-            // No answer is never held against the customer: only the attempt time changes.
-            LicenceOutcome.NoAnswer => licence with { LastAttemptAt = now },
+            // No answer, or a problem on AM Software's side, is never held against the customer:
+            // only the attempt time changes.
+            LicenceOutcome.NoAnswer or LicenceOutcome.NotSetUp => licence with { LastAttemptAt = now },
 
             _ => licence with { LastAttemptAt = now, RevokedBecause = response.Outcome },
         };
@@ -217,6 +218,11 @@ public sealed class LicenceManager
         {
             // Keep it: if it were deleted here, the PC slot would stay used up with no way to free it.
             return new LicenceResult(false, LicenceText.RemoveNeedsInternet);
+        }
+
+        if (response.Outcome == LicenceOutcome.NotSetUp)
+        {
+            return new LicenceResult(false, LicenceText.ActivationProblem(LicenceOutcome.NotSetUp));
         }
 
         // Valid means removed. NotFound means it was already gone. Either way this PC is done with it.

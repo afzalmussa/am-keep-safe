@@ -138,9 +138,11 @@ public partial class App : Application
             links,
             safetyCheck.RefreshAsync);
 
-        // Checking a licence sends only the key and a random label for this PC (trust rule 8).
+        // Checking a licence sends only the key, AM Software's Polar organisation id and a random
+        // label for this PC (trust rule 8).
+        var polar = settings.Polar ?? new PolarSettings();
         var licence = new LicenceManager(
-            new LemonSqueezyLicenceService(LemonSqueezyLicenceService.CreateHttpClient(), settings.LemonSqueezy ?? new LemonSqueezySettings()),
+            new PolarLicenceService(PolarLicenceService.CreateHttpClient(polar), polar),
             new DpapiLicenceStore(AppPaths.Licence),
             _log,
             DeveloperMode.IsOn());

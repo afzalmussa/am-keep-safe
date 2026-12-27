@@ -82,7 +82,7 @@
                 </StackPanel>
 
                 <TextBlock Style="{StaticResource MutedText}" FontSize="14" Margin="0,18,0,0"
-                           Text="Checking a licence sends only the key and a random label for this PC to Lemon Squeezy, who sell AM Keep Safe Pro. Nothing else about you or your PC is sent." />
+                           Text="Checking a licence sends only the key, AM Software's account number at Polar and a random label for this PC to Polar, who sell AM Keep Safe Pro. Nothing else about you or your PC is sent." />
             </StackPanel>
         </ScrollViewer>
 

@@ -105,7 +105,7 @@ public class LicenceManagerTests
     [Fact]
     public async Task The_same_key_on_the_same_PC_is_checked_not_activated_again()
     {
-        // Lemon Squeezy counts every activation as another PC, even from the same one.
+        // Polar counts every activation as another PC, even from the same one.
         _store.Saved = Stored(TimeSpan.FromDays(2));
         var manager = Create();
 
@@ -137,6 +137,7 @@ public class LicenceManagerTests
     [InlineData(LicenceOutcome.LimitReached, "Remove this PC")]
     [InlineData(LicenceOutcome.WrongProduct, "different product")]
     [InlineData(LicenceOutcome.NoAnswer, "internet connection")]
+    [InlineData(LicenceOutcome.NotSetUp, "problem on our side")]
     public async Task A_rejected_key_explains_why_and_saves_nothing(LicenceOutcome outcome, string mentions)
     {
         _service.ActivateAnswer = new LicenceResponse(outcome);
@@ -205,6 +206,35 @@ public class LicenceManagerTests
         Assert.Equal(_time.GetUtcNow(), _store.Saved!.LastAttemptAt);
         Assert.Equal(_time.GetUtcNow().AddDays(-20), _store.Saved.LastConfirmedAt);
         Assert.Null(_store.Saved.RevokedBecause);
+    }
+
+    [Fact]
+    public async Task A_setup_problem_on_AM_Softwares_side_never_takes_Pro_away()
+    {
+        _store.Saved = Stored(TimeSpan.FromDays(8));
+        _service.ValidateAnswer = new LicenceResponse(LicenceOutcome.NotSetUp, "This license key does not support activations.");
+        var manager = Create();
+
+        await manager.CheckIfDueAsync();
+
+        Assert.True(manager.Current.IsPro);
+        Assert.Null(_store.Saved!.RevokedBecause);
+        Assert.Equal(_time.GetUtcNow(), _store.Saved.LastAttemptAt);
+    }
+
+    [Fact]
+    public async Task Removing_this_PC_during_a_setup_problem_keeps_the_licence_so_the_slot_can_be_freed_later()
+    {
+        _store.Saved = Stored(TimeSpan.FromDays(1));
+        _service.DeactivateAnswer = new LicenceResponse(LicenceOutcome.NotSetUp);
+        var manager = Create();
+
+        var result = await manager.DeactivateAsync();
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("problem on our side", result.Message);
+        Assert.NotNull(_store.Saved);
+        Assert.True(manager.Current.IsPro);
     }
 
     [Fact]
@@ -412,6 +442,8 @@ public class LicenceManagerTests
     {
         Assert.Equal("Used on 2 of 3 PCs.", LicenceText.Activations(Stored(TimeSpan.Zero) with { ActivationUsage = 2 }));
         Assert.Equal("Used on 1 of 1 PC.", LicenceText.Activations(Stored(TimeSpan.Zero) with { ActivationLimit = 1 }));
+        Assert.Equal("Can be used on up to 3 PCs.", LicenceText.Activations(Stored(TimeSpan.Zero) with { ActivationLimit = 3, ActivationUsage = null }));
+        Assert.Equal("Can be used on up to 1 PC.", LicenceText.Activations(Stored(TimeSpan.Zero) with { ActivationLimit = 1, ActivationUsage = null }));
         Assert.Null(LicenceText.Activations(Stored(TimeSpan.Zero) with { ActivationLimit = null }));
         Assert.Null(LicenceText.Activations(null));
     }

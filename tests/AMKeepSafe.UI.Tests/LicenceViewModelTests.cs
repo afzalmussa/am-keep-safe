@@ -45,7 +45,7 @@ public class LicenceViewModelTests
     private readonly MemoryStore _store = new();
     private readonly FakeDialogs _dialogs = new();
     private readonly FakeShell _shell = new();
-    private readonly AppSettings _settings = new() { CheckoutUrl = "https://am-software.lemonsqueezy.com/checkout/buy/abc" };
+    private readonly AppSettings _settings = new() { CheckoutUrl = "https://buy.polar.sh/polar_cl_abc" };
 
     private (LicenceViewModel Vm, LicenceManager Manager, MainViewModel Main) Create(bool developerMode = false)
     {
