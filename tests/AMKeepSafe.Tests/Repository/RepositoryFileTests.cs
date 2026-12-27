@@ -57,8 +57,19 @@ public class RepositoryFileTests
         var workflow = RepoFiles.Read(".github", "workflows", "release.yml");
 
         Assert.Contains("- \"v*\"", workflow);
-        Assert.Contains("gh release create $env:TAG publish/AMKeepSafe.exe", workflow);
+        Assert.Contains("$files = @('publish/AMKeepSafe.exe', 'publish/AMKeepSafe.exe.sha256')", workflow);
+        Assert.Contains("gh release create $env:TAG @files", workflow);
         Assert.Contains("'--title', $env:TAG", workflow);
+    }
+
+    [Fact]
+    public void Release_workflow_adds_the_files_to_a_release_made_on_the_Releases_page()
+    {
+        var workflow = RepoFiles.Read(".github", "workflows", "release.yml");
+
+        Assert.Contains("gh release view $env:TAG", workflow);
+        Assert.Contains("gh release upload $env:TAG @files --clobber", workflow);
+        Assert.Contains("throw \"Couldn't publish the release files\"", workflow);
     }
 
     [Fact]
