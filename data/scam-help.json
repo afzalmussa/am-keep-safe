@@ -4,9 +4,10 @@
   //   situations  What the person can say happened, each with calm steps, who to contact and
   //               buttons. A button does one thing: open a secure web page (url), a tab in the
   //               app (appTab) or a Windows settings page (settingsPage).
-  //   contacts    Organisations a situation can point to, by id. "checked" is false until someone
-  //               has confirmed the number and address on the organisation's own website, which
-  //               couldn't be opened from the build environment. Check each one before release.
+  //   contacts    Organisations a situation can point to, by id. "checked" is true once the number
+  //               and address have been confirmed on an official source (December 2026: the National
+  //               Cyber Security Centre's phishing pages, which also confirm 7726 for texts and
+  //               report@phishing.gov.uk for emails). "checked": false still needs confirming.
   //   remoteTools The list of remote control apps on this PC, with a button to remove each one.
   //   report      Send to AM Software. Nothing is sent by the app itself: the person sees the
   //               whole report first, then chooses to email it, copy it or save it.
@@ -107,7 +108,7 @@
       "phone": "0300 123 2040",
       "url": "https://www.reportfraud.police.uk",
       "urlLabel": "Open the Report Fraud website",
-      "checked": false
+      "checked": true
     },
     {
       "id": "policeScotland",
@@ -116,7 +117,7 @@
       "phone": "101",
       "url": "https://www.scotland.police.uk",
       "urlLabel": "Open the Police Scotland website",
-      "checked": false
+      "checked": true
     },
     {
       "id": "bank159",

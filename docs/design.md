@@ -120,12 +120,12 @@ Rules 2, 4, 6, 7 and 8 get their enforcement as the features they apply to are b
 
 **The Safety check's remote control apps result gains an "Open Scam help" button**, and after an app is removed on Scam help, that result is checked again.
 
-**Not yet confirmed: the contacts.** Report Fraud (0300 123 2040, reportfraud.police.uk, which replaced Action Fraud for England, Wales and Northern Ireland), Police Scotland (101), the 159 bank line, 7726 for texts and report@phishing.gov.uk are from the phase notes. The organisations' websites couldn't be opened from the build environment, so each contact is marked `"checked": false` in `data/scam-help.json`. Check every number and address before release.
+**Contacts confirmed, apart from 159.** On 27 December 2026 the National Cyber Security Centre's phishing pages confirmed Report Fraud (0300 123 2040, reportfraud.police.uk, for England, Wales and Northern Ireland), Police Scotland on 101, 7726 for scam texts and report@phishing.gov.uk for scam emails. Those contacts are marked `"checked": true`. The 159 bank line is from the phase notes: Stop Scams UK's site turns away automated requests, so it stays `"checked": false` until someone confirms it in a browser.
 
 ## Open questions
 
 - **OneDrive folders for the wrong person.** The Browser check now says when it's checking a different account (see phase 4). The Safety check's OneDrive backup result doesn't yet, so on a PC where a standard user approves the prompt with another account it reads the administrator's OneDrive. Decide in a later phase whether to add the same note there.
 - **Browser page addresses.** The `edge://` addresses in `data/browser-check.json`, and whether Chrome and Edge open an internal page when it's given on the command line, need checking on a real PC. If one doesn't open, the app shows the address so the person can type it in.
 - **Known-bad add-on ids** need confirming against their sources (see phase 4).
-- **Scam help contacts** need confirming on each organisation's own website (see phase 5).
+- **The 159 bank line** needs confirming on stopscamsuk.org.uk (see phase 5).
 - **Windows 11 support dates** in `checks.json` come from Microsoft's notices as reported in October 2026, because learn.microsoft.com couldn't be reached from the build environment. Recheck them on Microsoft's release health page before release.
