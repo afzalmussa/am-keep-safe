@@ -2,17 +2,24 @@ name: Release
 
 # Push a tag like v0.1.0, or publish a release with a new tag from the Releases page,
 # to build AMKeepSafe.exe and attach it to the GitHub Release for that tag.
+# If that ever doesn't start a run, use "Run workflow" on the Actions page and type the tag.
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release's tag, for example v0.1.4. The tag must already exist."
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 # One run per tag at a time, so two runs can't attach files to the same release at once.
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -20,14 +27,11 @@ jobs:
     name: Build and publish release
     runs-on: windows-latest
     env:
-      TAG: ${{ github.ref_name }}
+      # A run started by hand builds the tag that was typed in; otherwise the tag that was pushed.
+      # Scripts only read it through $env:TAG, so whatever is typed is never run as a command.
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-
+      # Checked before anything else, so a mistyped tag fails straight away with a clear message.
       - name: Work out the version from the tag
         shell: pwsh
         run: |
@@ -36,6 +40,15 @@ jobs:
             throw "Tag '$env:TAG' should look like v1.2.3 or v1.2.3-beta.1"
           }
           "VERSION=$version" >> $env:GITHUB_ENV
+
+      # Always builds the tagged commit, also when started by hand from the Actions page.
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
 
       - name: Test
         run: dotnet test AMKeepSafe.sln -c Release -p:Version=${{ env.VERSION }} --logger GitHubActions
